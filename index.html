@@ -134,6 +134,7 @@ let _db;
 const db=()=>_db||(_db=new Promise((ok,no)=>{const r=indexedDB.open('twnlami_qc',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('rec',{keyPath:'id'});d.createObjectStore('tpl',{keyPath:'k'});d.createObjectStore('meta',{keyPath:'k'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
 const tx=async(s,m,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
 const put=(s,v)=>tx(s,'readwrite',o=>o.put(v)), get=(s,k)=>tx(s,'readonly',o=>o.get(k)), all=s=>tx(s,'readonly',o=>o.getAll()), del=(s,k)=>tx(s,'readwrite',o=>o.delete(k));
+const DEF_INSP=['陳映璇','阮氏芳英','劉子琪','李芝慶','陳獻仲','陳瑩如','江惠蓁','曾宥欣','美絨'];
 let cfg={k:'cfg',inspectors:[],supervisors:[],role:'inspector',pin:null,lastInspector:''};
 const saveCfg=()=>put('meta',cfg);
 
@@ -600,7 +601,7 @@ A.archive=async()=>{const r=cur,sj=`成品檢驗報告 ${r.wo.workNo||r.wo.order
 
 addEventListener('hashchange',fromHash);
 const _open=openRec;openRec=function(id){_open(id);if(cur&&cur.status==='approved')sha(canon(cur)).then(h=>{if(h!==cur.hash||cur.bad){cur.tamper=true;render()}})};
-(async()=>{try{cfg=Object.assign(cfg,await get('meta','cfg'));await reload();navigator.storage?.persist?.()}catch(e){$('#main').innerHTML='<p class="note bad">這個瀏覽器不能儲存資料，可能是無痕模式。請改用一般視窗開啟。</p>';return}auth=await get('meta','auth')||null;if(auth&&!auth.id)auth=null;const back=await loginReturn();if(!await fromHash())go(back?'set':cfg.sync?'live':'home');tick()})();
+(async()=>{try{cfg=Object.assign(cfg,await get('meta','cfg'));if(!cfg.inspectors||!cfg.inspectors.length){cfg.inspectors=DEF_INSP.slice();await saveCfg()}await reload();navigator.storage?.persist?.()}catch(e){$('#main').innerHTML='<p class="note bad">這個瀏覽器不能儲存資料，可能是無痕模式。請改用一般視窗開啟。</p>';return}auth=await get('meta','auth')||null;if(auth&&!auth.id)auth=null;const back=await loginReturn();if(!await fromHash())go(back?'set':cfg.sync?'live':'home');tick()})();
 </script>
 <!-- PDF.js (Mozilla, Apache License 2.0) -->
 <script type="text/plain" id="lib-pdf">/**
