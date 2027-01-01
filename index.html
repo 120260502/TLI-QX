@@ -528,7 +528,7 @@ async function pack(o){const z=await pipe(new TextEncoder().encode(JSON.stringif
 async function unpack(t){const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(new TextDecoder().decode(await pipe(Uint8Array.from(s,c=>c.charCodeAt(0)),new DecompressionStream('deflate-raw'))))}
 
 /* ---------- 介面共用 ---------- */
-const VER='33';let toastT;function toast(m,bad){const e=$('#toast');e.textContent=m;e.className='on'+(bad?' bad':'');clearTimeout(toastT);toastT=setTimeout(()=>e.className='',3600)}
+const VER='34';let toastT;function toast(m,bad){const e=$('#toast');e.textContent=m;e.className='on'+(bad?' bad':'');clearTimeout(toastT);toastT=setTimeout(()=>e.className='',3600)}
 function dialog({title,body='',fields=[],buttons,check}){return new Promise(ok=>{
   const d=document.createElement('dialog');
   d.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2>${body?`<p>${body}</p>`:''}${fields.map(f=>`<label class="fld"><span>${esc(f.label)}</span>${f.area?`<textarea name="${f.k}" rows="3">${esc(f.v)}</textarea>`:f.opts?`<select name="${f.k}">${f.opts.map(o=>`<option ${o===f.v?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`${f.type==='password'?'<span class="pwr">':''}<input name="${f.k}" type="${f.type||'text'}" ${f.type==='password'?'data-pw inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"':''} value="${esc(f.v||'')}">${f.type==='password'?(f===fields.find(x=>x.type==='password')?`<button type="button" class="see" data-see aria-label="顯示或隱藏密碼 / Hiện hoặc ẩn mật khẩu">${esc(T('顯示'))}</button>`:'')+'</span>':''}`}</label>`).join('')}<p class="perr" role="alert"></p><div class="row">${buttons.map(b=>`<button type="button" class="btn ${b.c||''}" data-v="${b.v}">${esc(b.t)}</button>`).join('')}</div></form>`;
@@ -661,7 +661,7 @@ function reportView(){const s=cur.status,sup=isSup(),on=syncOn(),vs=vst(cur),ex=
   ${sup&&ex.length?`<details class="card"><summary>${esc(T('未列入報告的項目'))}（${ex.length}）</summary><p class="sub">${esc(ex.map(i=>i.n).join('、'))}</p></details>`:''}
   <div class="paper"><div class="zoom">${sheet(cur)}</div></div>
   <div class="stack">${s==='approved'&&vs!=='no'?`<button class="btn pri" data-act="pdfout">${esc(T('存成 PDF'))}</button>${INLINE?'':`<button class="btn" data-act="print">${esc(T('列印'))}</button>`}`:''}
-  <button class="btn ${s==='submitted'&&!sup&&!on?'pri':''}" data-act="send">${esc(T(s==='submitted'&&!sup?'傳給主管':'傳給檢驗員'))}</button>
+  <button class="btn ${s==='submitted'&&!sup&&!on?'pri':''}" data-act="send">${esc(T(isNg(cur)?'傳Line給主管':s==='submitted'&&!sup?'傳給主管':'傳給檢驗員'))}</button>
   ${s==='approved'?`<button class="btn pri" data-act="archive">${esc(T('寄到 Outlook'))}</button>`:''}
   ${s==='submitted'?`<button class="btn" data-act="pdfout">${esc(T('存成 PDF'))}（${esc(T(isNg(cur)?'不合格暫存':'待審核'))}）</button>`:''}
   ${s==='submitted'&&!isNg(cur)&&!isVoid(cur)&&(on?canEdit(cur):!sup)?`<button class="btn" data-act="pull">${esc(T('撤回修改'))}</button>`:''}${s==='approved'?`<button class="btn" data-act="revise">${esc(T('建立修訂版'))}</button>`:''}</div>
@@ -727,7 +727,18 @@ async function givePdf(f){
     if(INLINE)return void await dialog({title:T('LINE 裡不能存 PDF'),body:esc(T('請按「傳 Line 通知」把報告傳給自己，再點連結用 Safari 或 Chrome 開啟，就能存 PDF。')),buttons:[{t:T('關閉'),v:'',c:'pri'}]})}
   download(f.name,f,'application/pdf');toast('PDF 已下載')}
 /* ---------- LINE 通知：先備好內容，按下去直接開 LINE ---------- */
-async function lineMsg(r){const o=overall(r),x=clean(r);return`【成品檢驗】${o==='fail'?'⚠️ 不合格':'合格'}・${T2(r)}\n工號：${r.wo.workNo||r.wo.orderNo}\n品名：${r.wo.name}\n檢驗員：${r.inspector}\n備註：${noteOf(r)}\n${location.origin}${location.pathname}?openExternalBrowser=1#r=${await pack(x)}`}
+async function lineMsg(r){const o=overall(r),x=clean(r);return`【成品檢驗】${o==='fail'?'⚠️ 不合格':'合格'}・${T2(r)}\n工號：${r.wo.workNo||r.wo.orderNo}\n品名：${r.wo.name}\n檢驗員：${r.inspector}\n備註：${noteOf(r)}\n${await recUrl(x)}`}
+/* LINE 連結：報告已同步到雲端時只帶報告代碼，對方登入後從雲端打開；還沒接上雲端或沒同步成功，才把整份報告放進網址 */
+const qWait=(p,ms)=>Promise.race([p,new Promise(k=>setTimeout(k,ms))]);
+async function recUrl(r){const u=`${location.origin}${location.pathname}?openExternalBrowser=1#`;
+  if(clOn()&&me&&navigator.onLine)try{const ok=()=>{const o=recs.find(x=>x.id===r.id);return!!o&&!o.bad&&!o.tamper&&!!cl.v[r.id]&&cl.h[r.id]===clFp(o)};await clReady;if(!ok())await qWait(clSync(),4000);if(ok())return u+'v='+r.id}catch(e){}
+  return u+'r='+await pack(r)}
+async function openLink(id){const has=()=>recs.some(r=>r.id===id),say=(h,b)=>dialog({title:T(h),body:b,buttons:[{t:T('關閉'),v:'',c:'pri'}]});
+  if(has()){openRec(id);if(clOn())clSync();return}
+  go('home');if(!clOn())return void await say('這支手機還沒有接上雲端','請主管用 LINE 重新邀請你一次，點開連結就會同步。<br><br><span lang="vi">Máy này chưa kết nối đám mây. Nhờ chủ quản mời lại qua LINE.</span>');
+  toast(T('正在打開報告…'));await qWait(clSync(),20000);if(!me)return;if(has())return openRec(id);
+  await say('找不到這份報告',clNote?'現在連不到雲端。請確認網路後，再點一次連結。<br><br><span lang="vi">Chưa kết nối được. Hãy kiểm tra mạng và mở lại liên kết.</span>':'報告可能還沒同步好，或已經刪除。請過一分鐘再點一次連結。<br><br><span lang="vi">Báo cáo có thể chưa đồng bộ hoặc đã bị xóa. Vui lòng thử lại sau một phút.</span>')}
+Object.assign(VI,{'傳Line給主管':'Gửi LINE cho chủ quản','正在打開報告…':'Đang mở báo cáo…','登入後會直接打開這份報告':'Đăng nhập xong sẽ mở báo cáo này','找不到這份報告':'Không tìm thấy báo cáo','這支手機還沒有接上雲端':'Máy này chưa kết nối đám mây','這裡還不能看報告':'Chưa xem được báo cáo ở đây'});
 async function tellBoss(c){const now=Date.now(),b=bossName(),m=await lineMsg({...c,notifiedTo:b,notifiedAt:now});let ok=await lineSend(m);
   if(ok==='tap'){const a=await dialog({title:T(isNg(c)?'已暫存，還沒有簽核':'簽核完成，報告已生效'),body:esc(T('按下面的按鈕，在 LINE 選股長傳送：'))+`<b>${esc(b)}</b>`,buttons:[{t:T('稍後'),v:''},{t:T('用 LINE 傳給股長'),v:'y',c:'pri'}]});ok=a.v?await lineSend(m):false}
   if(!ok||ok==='tap')return toast(T(isNg(c)?'已暫存，還沒傳給股長':'報告已生效，還沒傳給股長'),1);
@@ -766,10 +777,10 @@ async function handleCode(t,end){
 
 /* ---------- 傳送 ---------- */
 async function send(){const r=clean(cur);const web=/^https?:$/.test(location.protocol),txt=`【R-QC-026】${r.wo.workNo||r.wo.orderNo} ${r.wo.name}（${T2(r)}）`;
-  const a=await dialog({title:T(r.status==='submitted'&&!isSup()?'傳給主管':'傳給檢驗員'),body:web?'用 LINE 傳連結，對方點開就會看到這份報告。連結開不了時，改傳檔案，對方到「紀錄」按「匯入」。':'目前是直接開啟檔案，只能傳送檔案。',buttons:[{t:T('取消'),v:''},{t:T('傳送檔案'),v:'f'},...(web?[{t:T('傳 Line 通知'),v:'l',c:'pri'}]:[])]});
+  const a=await dialog({title:T(isNg(r)?'傳Line給主管':r.status==='submitted'&&!isSup()?'傳給主管':'傳給檢驗員'),body:web?(clOn()?'用 LINE 傳連結，對方點開、登入後就會看到這份報告。只有綁定過的手機打得開。':'用 LINE 傳連結，對方點開就會看到這份報告。連結開不了時，改傳檔案，對方到「紀錄」按「匯入」。'):'目前是直接開啟檔案，只能傳送檔案。',buttons:[{t:T('取消'),v:''},{t:T('傳送檔案'),v:'f'},...(web?[{t:T('傳 Line 通知'),v:'l',c:'pri'}]:[])]});
   if(!a.v)return;
-  if(a.v==='l'){const url=`${location.origin}${location.pathname}?openExternalBrowser=1#r=${await pack(r)}`;
-    if(navigator.share){try{await navigator.share({text:txt+'\n'+url});return}catch(e){if(e.name==='AbortError')return}}
+  if(a.v==='l'){const url=await recUrl(r);
+    if(navigator.share){const go1=async()=>{try{await navigator.share({text:txt+'\n'+url});return 1}catch(e){return e.name==='AbortError'?1:e.name==='NotAllowedError'?2:0}};let x=await go1();if(x===2){const y=await dialog({title:T('傳 Line 通知'),body:'連結準備好了，按下面的按鈕選擇對象。<br><span lang="vi">Liên kết đã sẵn sàng, bấm nút bên dưới để chọn người nhận.</span>',buttons:[{t:T('取消'),v:''},{t:T('傳 Line 通知'),v:'y',c:'pri'}]});if(!y.v)return;x=await go1()}if(x===1)return}
     try{await navigator.clipboard.writeText(txt+'\n'+url);toast('連結已複製，請貼到 LINE')}catch(e){await dialog({title:'請複製連結',fields:[{k:'u',label:'連結',area:1,v:url}],buttons:[{t:T('關閉'),v:'',c:'pri'}]})}}
   else{const f=new File([JSON.stringify({qc:1,recs:[r]})],`${r.no}.txt`,{type:'text/plain'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:txt});return}catch(e){if(e.name==='AbortError')return}}download(f.name,await f.text(),'text/plain')}}
 
@@ -870,7 +881,9 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;t.classList.r
     $('#prog').innerHTML=progress()}
   else return;autosave()});
 addEventListener('pagehide',()=>flush());document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-async function fromHash(){const k=location.hash.match(/^#i=([\w-]+)$/);if(k){history.replaceState(null,'',location.pathname);asked=true;if(view!=='login'||me||!$('.lg'))go(me?'home':'login');setTimeout(()=>redeem(k[1]),60);return true}const m=location.hash.match(/^#r=([\w-]+)$/);if(!m)return false;history.replaceState(null,'',location.pathname);
+async function fromHash(){const k=location.hash.match(/^#i=([\w-]+)$/);if(k){history.replaceState(null,'',location.pathname);asked=true;if(view!=='login'||me||!$('.lg'))go(me?'home':'login');setTimeout(()=>redeem(k[1]),60);return true}const q=location.hash.match(/^#v=([\w-]{8,64})$/);if(q){history.replaceState(null,'',location.pathname);if(me){openLink(q[1]);return true}pend=q[1];pendN='';go('login');
+    if(Object.keys(cfg.bind||{}).length)toast(T('登入後會直接打開這份報告'));else dialog({title:T('這裡還不能看報告'),body:(IOS?'如果你已經綁定過，請改從手機主畫面的 <b>TLI-QX 圖示</b>打開，到「紀錄」就找得到這份報告。<br><br>還沒綁定的話，請主管用 LINE 邀請你。<br><br><span lang="vi">Nếu đã liên kết, hãy mở từ biểu tượng TLI-QX trên màn hình chính, vào mục Lịch sử. Nếu chưa, nhờ chủ quản mời qua LINE.</span>':'報告只有綁定過的手機才看得到。請用你平常登入 TLI-QX 的瀏覽器打開，或請主管用 LINE 邀請你。<br><br><span lang="vi">Chỉ máy đã liên kết mới xem được. Hãy mở bằng trình duyệt bạn thường dùng, hoặc nhờ chủ quản mời qua LINE.</span>'),buttons:[{t:T('關閉'),v:'',c:'pri'}]});return true}
+  const m=location.hash.match(/^#r=([\w-]+)$/);if(!m)return false;history.replaceState(null,'',location.pathname);
   try{const a=await absorb(await unpack(m[1]));openRec(a.r.id);toast(a.old?'這份報告已是最新':`已收到：${a.r.wo.workNo||a.r.wo.orderNo}（${ST[a.r.status]}）`)}catch(e){toast('連結內容不完整或已被改過，請對方改傳檔案。',1);return false}return true}
 /* ---------- 公司帳號與 OneDrive 同步 ---------- */
 const MS={cid:'f246e204-e87f-4b42-87bf-f5b4cb8566fc',tid:'7b8828f3-1e95-4d6e-b41d-27f3e2a20dc9',scope:'openid profile offline_access User.Read Files.ReadWrite.All'};
@@ -1118,7 +1131,7 @@ function bindRows(){if(sbOn()&&Date.now()-invAt>15000)loadInv().catch(()=>{const
   return`<p class="bnote"></p>${N.map(n=>{const[k,t]=bindSt(n);return`<div class="bd"><div><b>${esc(n)}</b><small>${esc(T(titleOf(n)))}</small><span class="${k}">${esc(t)}</span></div><button class="btn ${k==='unset'?'pri':''}" data-act="invite" data-n="${esc(n)}">${k==='unset'?'LINE 邀請':'重新邀請'}</button>${k==='set'&&n!==me?.name?`<button class="btn txt" data-act="unbind" data-n="${esc(n)}">解除</button>`:''}</div>`}).join('')}`}
 const supOk=async()=>{if(!me||me.role!=='sup')return false;if(Date.now()-supAt<6e5)return true;if(!await confirmSelf())return false;supAt=Date.now();return true};
 async function enter(n){me={name:n,role:roleOf(n)};if(pendN&&pendN!==n)pend='';pendN='';actSet();cfg.lastLogin=n;await saveCfg();jr('帳號','登入');await put('meta',{k:'me',name:me.name,role:me.role});if(sbOn())sbSync();clOn()?clSync():clAsk();
-  if(pend&&recs.some(r=>r.id===pend)){const p=pend;pend='';return openRec(p)}go('home');await pullAuth().catch(()=>{});askAuth()}
+  if(pend){const p=pend;pend='';return openLink(p)}go('home');await pullAuth().catch(()=>{});askAuth()}
 async function dropBind(n){if(cfg.bind)delete cfg.bind[n];if(cfg.pw)delete cfg.pw[n];await saveCfg();if(me?.name===n){if(view==='rec')await flush();if(cfg.clk&&!Object.keys(cfg.bind||{}).length){await clSync();await clLeave()}me=null;await del('meta','me');$$('dialog[open]').forEach(d=>{d.close();d.remove()});go('login');toast('主管已解除這支手機的綁定，請重新向主管要邀請',1)}else if(view==='login')render()}
 // 舊手機補登記，並檢查有沒有被主管解除
 async function checkBind(force){if(!sbOn()||!navigator.onLine||(!force&&Date.now()-bindAt<3e5))return;bindAt=Date.now();const B=cfg.bind||{};
