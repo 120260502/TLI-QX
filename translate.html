@@ -16,7 +16,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%;overflow:hidden}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #1e2b58;outline-offset:2px}
-#app{height:100vh;height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:calc(6px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom))}
+#app{position:fixed;top:0;left:0;right:0;height:var(--h,100%);max-height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:calc(6px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom))}
 .side{flex:1 1 0;min-height:0;background:var(--card);border-radius:22px;padding:6px 12px 10px;display:flex;flex-direction:column;border:2px solid transparent;box-shadow:0 4px 18px #d6126f17}
 .side.zh{--c:var(--zh);--d:var(--zhd);--s:var(--zhs)}.side.vi{--c:var(--vi);--d:var(--vid);--s:var(--vis)}
 #app.face .side.vi{transform:rotate(180deg)}
@@ -39,7 +39,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .type{display:flex;gap:8px;margin-top:6px}.type input{flex:1;min-width:0;border:2px solid var(--line);border-radius:99px;padding:0 14px;min-height:44px;font-size:16px}.type button{border:0;border-radius:99px;background:var(--c);color:#fff;font-weight:700;padding:0 16px;min-height:44px}
 .type .ib.m{width:44px;min-height:44px;padding:0;border-radius:50%;background:var(--s);color:var(--c)}.mid{display:flex;gap:8px}.mid{padding-bottom:4px}.mid button{flex:1;min-height:42px;border:2px solid #ffb9d6;border-radius:99px;background:#fff;color:var(--zhd);font-weight:700;font-size:clamp(13px,4vw,16px);box-shadow:0 3px 0 #ffb9d6}.mid button:active{transform:translateY(3px);box-shadow:0 1px 0 #ffb9d6}.mid button{padding:0 6px;white-space:nowrap}
 .ban{background:var(--warns);color:var(--warn);border-radius:14px;padding:10px 14px;font-size:15px;font-weight:600}.ban a{color:inherit;font-weight:700}
-dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;max-height:88dvh;border-radius:28px 28px 0 0;color:var(--ink);background:var(--bg)}dialog::backdrop{background:#2b0f2099}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:calc(var(--h,100vh)*.88);border-radius:28px 28px 0 0;color:var(--ink);background:var(--bg)}dialog::backdrop{background:#2b0f2099}
 .sh{display:flex;flex-direction:column;max-height:inherit;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
 .sh header{display:flex;align-items:center;justify-content:space-between}.sh h2{margin:0;font-size:20px}.sh header button{border:0;background:var(--zhs);color:var(--zhd);border-radius:99px;min-height:44px;padding:0 16px;font-weight:700}
 .tabs{flex:none;display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}.tabs button{flex:none;border:2px solid #ffd3e5;border-radius:99px;background:#fff;min-height:44px;padding:0 16px;font-weight:700}.tabs .on{background:var(--zh);border-color:var(--zh);color:#fff}
@@ -68,7 +68,7 @@ dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-heig
 <script>
 'use strict';
 /* 中越翻譯（從檢驗首頁的夾板小人進來）：固定用語優先，其餘交給線上翻譯。對話內容不儲存，關掉就清空；只有自己加的常用句會存在這支手機。 */
-const VER='12',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='13',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 常用句：中文|越南文。要改說法只改這裡。「他說」是給越籍同事按的
 const CATS={
 '品質':`請重新檢查一次|Vui lòng kiểm tra lại một lần nữa
@@ -561,7 +561,8 @@ function draw(l){const e=$(`.side.${l}`),s=S[l],u=UI[l],on=recL===l,ty=$('.type 
   ${s.kb?`<form class="type"><button type="button" class="ib m" data-a="kb" aria-label="${u.mic}">${MIC}</button><input maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="${u.ph}" placeholder="${u.ph}"><button>${u.go}</button></form>`:`<div class="ctl"><button class="mic ${on?'rec':''}" data-a="mic">${MIC}${on?u.stop:u.mic}</button><button class="ib" data-a="kb" aria-label="${u.kb}">${KB}</button></div>`}`;
   const n=$('.type input',e);if(n){n.value=keep;if(foc||s.fk){n.focus();s.fk=0}}fit(l)}
 function fit(l){const x=$(`.side.${l} .txt`),b=$('.big',x);if(!b)return;b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize);while(x.scrollHeight>x.clientHeight+1&&f>15)b.style.fontSize=--f+'px'}
-addEventListener('resize',()=>{fit('zh');fit('vi')});
+const vv=window.visualViewport;function size(){if(vv&&vv.scale>1.01)return;const h=Math.floor(Math.min(vv?vv.height:innerHeight,innerHeight));if(h>200)document.documentElement.style.setProperty('--h',h+'px');$('#app').style.top=(vv?Math.max(0,vv.offsetTop):0)+'px';fit('zh');fit('vi')}
+for(const n of['resize','orientationchange','pageshow','load'])addEventListener(n,size);if(vv){vv.addEventListener('resize',size);vv.addEventListener('scroll',size)}document.addEventListener('visibilitychange',()=>{if(!document.hidden)size()});
 const both=()=>{draw('zh');draw('vi')};
 function show(l,a,b,o={}){const t=oth(l);Object.assign(S[l],{t:a,own:1,sub:o.back||'',warn:o.warn||'',err:'',wait:0,again:0});Object.assign(S[t],{t:b,own:0,src:o.src||'',sub:'',warn:o.warn||'',err:'',wait:0});both()}
 async function run(l,text){text=text.trim().slice(0,300);if(l==='zh')text=text.replace(/(\d)[,，](?=\d{3}(?!\d))/g,'$1');if(!text)return;const id=++busy,o=oth(l),u=UI[l];unlock();
@@ -614,7 +615,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='add'
 /* 螢幕保持亮著、離線提示、LINE 提示 */
 let wl;const awake=async()=>{try{if(!document.hidden&&'wakeLock'in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}};awake();document.addEventListener('visibilitychange',awake);
 const ban=()=>{const e=$('#ban'),line=/\bLine\//.test(navigator.userAgent);e.hidden=!(line||!navigator.onLine);e.innerHTML=line?`LINE 裡不能用麥克風。<a href="${esc(location.pathname)}?openExternalBrowser=1">改用瀏覽器開啟 / Mở bằng trình duyệt</a>`:'目前沒有網路，只能用常用句。/ Không có mạng, chỉ dùng được câu có sẵn.'};ban();addEventListener('online',ban);addEventListener('offline',ban);
-both();
+both();size();for(const ms of[100,400,1200,3000])setTimeout(size,ms);
 document.getElementById('bk').addEventListener('click',e=>{try{if(history.length>1&&document.referrer&&new URL(document.referrer).pathname===new URL('./',location.href).pathname){e.preventDefault();history.back()}}catch(x){}});
 </script>
 </body>
