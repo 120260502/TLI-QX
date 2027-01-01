@@ -68,7 +68,7 @@ dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-heig
 <script>
 'use strict';
 /* 中越翻譯（從檢驗首頁的夾板小人進來）：固定用語優先，其餘交給線上翻譯。對話內容不儲存，關掉就清空；只有自己加的常用句會存在這支手機。 */
-const VER='13',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='14',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 常用句：中文|越南文。要改說法只改這裡。「他說」是給越籍同事按的
 const CATS={
 '品質':`請重新檢查一次|Vui lòng kiểm tra lại một lần nữa
@@ -332,6 +332,9 @@ const MORE=`正常|Bình thường
 未發現異常|Không phát hiện bất thường
 沒發現異常|Không phát hiện bất thường
 沒有發現異常|Không phát hiện bất thường
+有沒有異常|Có bất thường không?
+有無異常|Có bất thường không?
+有沒有問題|Có vấn đề gì không?
 無異常|Không có bất thường
 沒有異常|Không có bất thường
 有異常|Có bất thường
@@ -510,7 +513,7 @@ function proc(t){const k=t.replace(/\s+|[。.？?！!]+$/g,'');let m;const su=B=
   if(m=/^(.*?)(?:正在|還在|已經)?養生(中|完成|完|好)(了)?(嗎)?$/.exec(k)){const b=m[1];if(!b||B1.has(b)){if(m[4])return up(su(b)+'ủ xong chưa?');return up(su(b)+(m[2]==='中'?'đang ủ':'đã ủ xong'))}}
   return''}
 const RB2=new RegExp(`(?:在)?${NU}\\s*(以上|以下|以內)`,'g');
-function report(t){const lm=limit(t)||proc(t);if(lm)return lm;const k=t.replace(/[\s。.？?！!]+/g,''),g=strong(k)||degree(k);if(g)return g;if(/^(請|那就?)?先(不要|別|不能)出貨$/.test(k))return'Tạm thời đừng xuất hàng';const m=RP.exec(k);if(!m||!(m[2]||m[3]||m[4]))return'';const[,T,C,B,O,H,D,Q]=m,d=D0.get(D),b=B?B0.get(B):'',o=O?O0.get(O):'',s=o&&b?(B==='這個'?o+' này':(B==='這批'&&O==='袋子'?'lô túi này':`${o} của ${b}`)):o||b,q=/有沒有|是否/.test(H)||Q==='嗎',no=!q&&/沒|無|未/.test(H),p=T?T0.get(T)+' ':'';
+function report(t){t=t.replace(/[、，]?有無(?!異常$|問題$)|[、，]?有無(?=異常$|問題$)/g,'有沒有');const lm=limit(t)||proc(t);if(lm)return lm;const rq=/^請(?:幫我|先|再)?(?=檢查|檢驗|抽驗|確認)/;if(rq.test(t)){const r=report(t.replace(rq,'').replace(/^確認/,'檢查'));return /^Kiểm tra xem/.test(r)?'Vui lòng k'+r.slice(1):''}const k=t.replace(/[\s。.？?！!]+/g,''),g=strong(k)||degree(k);if(g)return g;if(/^(請|那就?)?先(不要|別|不能)出貨$/.test(k))return'Tạm thời đừng xuất hàng';const m=RP.exec(k);if(!m||!(m[2]||m[3]||m[4]))return'';const[,T,C,B,O,H,D,Q]=m,d=D0.get(D),b=B?B0.get(B):'',o=O?O0.get(O):'',s=o&&b?(B==='這個'?o+' này':(B==='這批'&&O==='袋子'?'lô túi này':`${o} của ${b}`)):o||b,q=/有沒有|是否/.test(H)||Q==='嗎',no=!q&&/沒|無|未/.test(H),p=T?T0.get(T)+' ':'';
   const r=C?(q?`${p}kiểm tra xem ${s?s+' ':''}có ${d} không`:`${p}kiểm tra${s?' '+s:''}, ${no?'không phát hiện':'phát hiện có'} ${d}`):q?`${p}${s} có ${d} không?`:/發現/.test(H)?(no?`${p}không phát hiện ${d} ở ${s}`:`${p}phát hiện ${s} có ${d}`):`${p}${s} ${no?'không có':'có'} ${d}`;return r[0].toUpperCase()+r.slice(1)}
 
 // 長句拆段：回傳 [原文, 固定翻譯或空字串]；沒有認得的就回傳 null，整句一起翻
@@ -546,13 +549,13 @@ const NO={zh:/不|沒|未|無|勿|別/,vi:/không|chưa|đừng|chẳng|chớ|th
 const nums=s=>(s.match(/\d+(?:[.,]\d+)*/g)||[]).map(x=>x.replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.'));
 function risky(a,l,b){const o=oth(l);
   if(l==='zh'){if(/不要|請勿|不可以|不准/.test(a)&&!/đừng|không|cấm|chớ/i.test(b))return'neg';let x=a;for(const[z,v]of TERM)if(x.includes(z)){x=x.split(z).join(' ');if(!b.toLowerCase().includes(v.toLowerCase()))return'term:'+z}}
-  if(NO[l].test(a.replace(/不良品?|分別|特別|無塵|差不多/g,''))&&!NO[o].test(b))return'neg';const n=nums(b);return nums(a).some(x=>!n.includes(x))?'num':''}
+  if(NO[l].test(a.replace(/不良品?|分別|特別|無塵|差不多|有沒有|有無|(.)不\1/g,''))&&!NO[o].test(b))return'neg';const n=nums(b);return nums(a).some(x=>!n.includes(x))?'num':''}
 
 /* 畫面 */
 const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.500"/></svg>',KB='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="5.500" width="19" height="13" rx="3"/><path d="M6.500 9.500h.01M10.200 9.500h.01M13.800 9.500h.01M17.500 9.500h.01M8 14.500h8"/></svg>',SP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.500 9H3v6h3.500L11 19zM15 9a4.500 4.500 0 0 1 0 6M17.800 6.200a8.500 8.500 0 0 1 0 11.600"/></svg>';
-const UI={zh:{n:'中文',hi:'按下面的按鈕說中文',mic:'說中文',stop:'停止',kb:'打字',say:'再唸一次',ai:'AI 翻譯',cp:'複製',ok:'已複製',ph:'輸入中文',go:'翻譯',listen:'正在聽…',wait:'翻譯中…',back:'對方看到的意思：',fail:'翻譯失敗，請檢查網路。你說的話還在。',retry:'再試一次',neg:'「不／沒有」可能翻錯了，請換個說法或再確認。',num:'數字可能翻錯了，請寫下來確認。',ask:'你說的是結果，可能翻成問句了，請換個說法。',term:'「#」可能翻錯了，請指實物或再確認。',
+const UI={zh:{n:'中文',hi:'按下面的按鈕說中文',mic:'說中文',stop:'停止',kb:'打字',say:'再唸一次',ai:'AI 翻譯',cp:'複製',ok:'已複製',ph:'輸入中文',go:'翻譯',listen:'正在聽…',wait:'翻譯中…',back:'對方看到的意思：',fail:'翻譯失敗，請檢查網路。你說的話還在。',retry:'再試一次',neg:'「不」或「沒有」可能沒翻出來，請再確認一次。',num:'數字可能翻錯，請寫在紙上確認。',ask:'對方可能以為你在問問題，請換個說法。',term:'「#」可能翻得不準，請指著實物確認。',
    err:{'not-allowed':'沒有麥克風權限。請按網址列旁的鎖頭，允許麥克風。','no-speech':'沒有聽到聲音，請再說一次。','network':'語音辨識需要網路，請檢查連線，或改用打字。','audio-capture':'找不到麥克風。',x:'聽不清楚，請再說一次。',no:'這個瀏覽器不能用麥克風，請改用 Chrome，或用打字。'},voice:'這支手機沒有越南文語音，請給對方看文字，或到手機設定下載越南文語音。'},
- vi:{n:'Tiếng Việt',hi:'Bấm nút bên dưới để nói tiếng Việt',mic:'Nói tiếng Việt',stop:'Dừng',kb:'Gõ chữ',say:'Đọc lại',ai:'Dịch AI',cp:'Chép',ok:'Đã chép',ph:'Nhập tiếng Việt',go:'Dịch',listen:'Đang nghe…',wait:'Đang dịch…',back:'Người kia thấy là: ',fail:'Không dịch được, hãy kiểm tra mạng. Câu của bạn vẫn còn.',retry:'Thử lại',neg:'Chữ "không" có thể bị dịch sai, hãy nói cách khác hoặc kiểm tra lại.',num:'Con số có thể bị dịch sai, hãy viết ra để kiểm tra.',ask:'Câu này có thể là kết quả, không phải câu hỏi. Hãy hỏi lại.',term:'Từ chuyên môn 「#」 có thể bị dịch sai, hãy hỏi lại.',
+ vi:{n:'Tiếng Việt',hi:'Bấm nút bên dưới để nói tiếng Việt',mic:'Nói tiếng Việt',stop:'Dừng',kb:'Gõ chữ',say:'Đọc lại',ai:'Dịch AI',cp:'Chép',ok:'Đã chép',ph:'Nhập tiếng Việt',go:'Dịch',listen:'Đang nghe…',wait:'Đang dịch…',back:'Người kia thấy là: ',fail:'Không dịch được, hãy kiểm tra mạng. Câu của bạn vẫn còn.',retry:'Thử lại',neg:'Chữ "không" có thể bị dịch thiếu, vui lòng xác nhận lại.',num:'Con số có thể bị dịch sai, vui lòng viết ra giấy để xác nhận.',ask:'Người kia có thể đang báo kết quả, không phải đang hỏi.',term:'Từ 「#」 có thể dịch chưa chuẩn, vui lòng chỉ vào hàng thật để xác nhận.',
    err:{'not-allowed':'Chưa cho phép dùng micro. Hãy cho phép trong trình duyệt.','no-speech':'Không nghe thấy gì, hãy nói lại.','network':'Cần có mạng để nhận giọng nói. Hãy kiểm tra mạng hoặc gõ chữ.','audio-capture':'Không tìm thấy micro.',x:'Nghe không rõ, hãy nói lại.',no:'Trình duyệt này không dùng được micro. Hãy dùng Chrome hoặc gõ chữ.'},voice:'Máy này chưa có giọng đọc tiếng Trung. Hãy cho người kia xem chữ.'}};
 const S={zh:{},vi:{}};let busy=0,rec=null,recL='',hist=[];
 function draw(l){const e=$(`.side.${l}`),s=S[l],u=UI[l],on=recL===l,ty=$('.type input',e),keep=ty?ty.value:'',foc=ty&&document.activeElement===ty;e.classList.toggle('on',on);
@@ -570,7 +573,7 @@ async function run(l,text){text=text.trim().slice(0,300);if(l==='zh')text=text.r
   Object.assign(S[l],{t:text,own:1,sub:'',warn:'',err:'',again:0,wait:0});Object.assign(S[o],{t:'',sub:'',warn:'',err:'',wait:1});both();let r;
   let W='';SRC='';try{const q=await whole(text,l);r=q.r;for(const[a,b]of q.pr||[[text,r]])W=W||risky(a,l,b)}catch(e){if(id!==busy)return;S[o].wait=0;Object.assign(S[l],{err:u.fail,again:1});return both()}
   if(id!==busy)return;show(l,text,r,{warn:W,src:SRC});log(l,text,r);speak(r,o);
-  try{const k=await online(r,o);if(id===busy&&recL===''){S[l].sub=u.back+k;const ask=l==='zh'?/嗎|是否|有沒有|[？?呢]|什麼|哪|誰|幾|多少/:/không\s*[?.]*$|[?]|có phải|xem có/i;if(!S[l].warn&&l==='zh'&&!ask.test(text)&&/嗎|是否|有沒有|[？?]/.test(k)){S[l].warn=S[o].warn='ask';draw(o)}draw(l)}}catch(e){}} // 翻回來給說話的人核對
+  try{const k=await online(r,o);if(id===busy&&recL===''){S[l].sub=u.back+k;const ask=l==='zh'?/嗎|是否|有沒有|有無|(.)不\1|[？?呢]|什麼|哪|誰|幾|多少|怎麼|為何|^請?(幫我|再|先)?(檢查|確認|檢驗|看)/:/không\s*[?.]*$|[?]|có phải|xem có/i;if(!S[l].warn&&l==='zh'&&!ask.test(text)&&/嗎|是否|有沒有|[？?]/.test(k)){S[l].warn=S[o].warn='ask';draw(o)}draw(l)}}catch(e){}} // 翻回來給說話的人核對
 const log=(l,a,b)=>{hist.unshift(l==='zh'?[a,b,'zh']:[b,a,'vi']);hist.length=Math.min(hist.length,50)};
 
 /* 朗讀 */
