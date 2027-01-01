@@ -511,7 +511,7 @@ async function pack(o){const z=await pipe(new TextEncoder().encode(JSON.stringif
 async function unpack(t){const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(new TextDecoder().decode(await pipe(Uint8Array.from(s,c=>c.charCodeAt(0)),new DecompressionStream('deflate-raw'))))}
 
 /* ---------- 介面共用 ---------- */
-const VER='28';let toastT;function toast(m,bad){const e=$('#toast');e.textContent=m;e.className='on'+(bad?' bad':'');clearTimeout(toastT);toastT=setTimeout(()=>e.className='',3600)}
+const VER='29';let toastT;function toast(m,bad){const e=$('#toast');e.textContent=m;e.className='on'+(bad?' bad':'');clearTimeout(toastT);toastT=setTimeout(()=>e.className='',3600)}
 function dialog({title,body='',fields=[],buttons,check}){return new Promise(ok=>{
   const d=document.createElement('dialog');
   d.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2>${body?`<p>${body}</p>`:''}${fields.map(f=>`<label class="fld"><span>${esc(f.label)}</span>${f.area?`<textarea name="${f.k}" rows="3">${esc(f.v)}</textarea>`:f.opts?`<select name="${f.k}">${f.opts.map(o=>`<option ${o===f.v?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`${f.type==='password'?'<span class="pwr">':''}<input name="${f.k}" type="${f.type||'text'}" ${f.type==='password'?'data-pw inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"':''} value="${esc(f.v||'')}">${f.type==='password'?(f===fields.find(x=>x.type==='password')?`<button type="button" class="see" data-see aria-label="顯示或隱藏密碼 / Hiện hoặc ẩn mật khẩu">${esc(T('顯示'))}</button>`:'')+'</span>':''}`}</label>`).join('')}<p class="perr" role="alert"></p><div class="row">${buttons.map(b=>`<button type="button" class="btn ${b.c||''}" data-v="${b.v}">${esc(b.t)}</button>`).join('')}</div></form>`;
@@ -550,7 +550,7 @@ const useChief=(c,auto)=>{c.approver=chiefName();c.dep=cfg.auth.n===chiefName()?
 const AUTHID='00000000-0000-4000-8000-0000000000a1';
 async function setAuth(a){cfg.auth=a;await saveCfg();if(!sbOn())return;const now=new Date().toISOString(),row={id:AUTHID,work_no:a?'on':'off',order_no:'AUTH',result:'',status:'void',inspector:a?a.n:'',approver:a?a.f:'',at:now,updated_at:now};
   try{await sbPost(row);return true}catch(e){sbQ=sbQ.filter(x=>x.id!==AUTHID);sbQ.push(row);put('meta',{k:'sbq',q:sbQ.slice(-300)}).catch(()=>{});return false}}
-let authAt=0;async function pullAuth(){if(!sbOn()||Date.now()-authAt<30000||sbQ.some(x=>x.id===AUTHID))return;const w=(await sbReq('board?select=*&id=eq.'+AUTHID)||[]).find(x=>x.id===AUTHID);authAt=Date.now();if(!w)return;
+let authAt=0;async function pullAuth(){if(!sbOn()||Date.now()-authAt<30000||sbQ.some(x=>x.id===AUTHID))return;const w=(await bx('qx_bget',{doc:AUTHID},()=>sbReq('board?select=*&id=eq.'+AUTHID))||[]).find(x=>x.id===AUTHID);authAt=Date.now();if(!w)return;
   const a=w.work_no==='on'?{n:S(w.inspector),f:S(w.approver),t:Date.parse(w.at)||0}:null;if(JSON.stringify([a?.n,a?.f])!==JSON.stringify([cfg.auth?.n,cfg.auth?.f])){cfg.auth=a;await saveCfg();if(view==='set'&&!$('dialog[open]')&&!$('textarea:focus'))render()}}
 let asked=false;async function askAuth(force){if(!me||(asked&&!force)||$('dialog[open]'))return;const ch=chiefName(),own=me.name===ch;if(!own&&me.name!==bossName())return;if(authOn()&&(own?cfg.auth.n===ch:true))return;asked=true;
   const a=await dialog({title:'同意綁定主管章',body:(own?`同意後，檢驗報告簽核時會<b>直接顯示你（${esc(ch)}）的章</b>`:`你是課長代理人。同意後，檢驗報告簽核時會<b>直接顯示 ${esc(ch)} 的章，並註明「${esc(me.name)} 代」</b>`)+'，不會先等你看過，合格與不合格的報告都一樣。<br><br>只需要同意一次，之後可以在「設定」取消。',buttons:[{t:'稍後',v:''},{t:'同意並綁定',v:'y',c:'pri'}]});
@@ -1005,13 +1005,20 @@ let board=[], sbQ=[];
 const resOf=r=>r._res!==undefined?r._res:overall(r);
 const sbHead=()=>({apikey:sbKey(),Authorization:'Bearer '+sbKey(),'Content-Type':'application/json'});
 async function sbReq(path,o={}){const r=await fetch(sbUrl()+'/rest/v1/'+path,{...o,cache:'no-store',headers:{...sbHead(),...o.headers}});if(!r.ok){const t=await r.text().catch(()=>'');throw Error('Supabase '+r.status+(t?'：'+t.slice(0,90):''))}const t=await r.text();return t?JSON.parse(t):null}
+/* 看板、主管章開關、邀請都走雲端函式，要有鑰匙才能讀寫。
+   雲端還沒上鎖時（函式不存在）先用舊方法；上鎖後舊方法會被拒絕，就改回函式。 */
+let bxOld=0;const NOKEY='這支手機還沒有接上雲端，請主管用 LINE 重新邀請一次';
+async function bx(fn,args,old,open){for(let i=0;;i++){
+  if(Date.now()>=bxOld&&(open||cfg.clk)){try{const q=await sbReq('rpc/'+fn,{method:'POST',body:JSON.stringify(open?args:{tok:await clTok(cfg.clk),...args})});if(q.bad)throw Error('這支手機的鑰匙不對，請主管重新邀請一次');if(q.ok===false)throw Error('雲端沒有收下這筆資料');return q.rows}
+    catch(e){if(!/^Supabase 404/.test(e.message)||i)throw e;bxOld=Date.now()+6e4}}
+  try{return await old()}catch(e){if(!/^Supabase 40[13]/.test(e.message))throw e;if(i||!(open||cfg.clk))throw Error(NOKEY);bxOld=0}}}
 // 只取非機敏欄位；客戶、料號、規格、檢驗數值一律不上傳
 function sbRow(r){const o=overall(r);return{id:r.id,work_no:String(r.wo.workNo||r.wo.orderNo||''),order_no:String(r.wo.orderNo||''),result:r.bad?'bad':o==='fail'?'bad':o==='pass'?'ok':'',status:isVoid(r)?'void':r.status==='approved'?'done':'wait',inspector:String(r.inspector||''),approver:String(r.approver||(r.self?'檢驗員簽核':'')),at:new Date(r.submittedAt||r.createdAt||Date.now()).toISOString(),updated_at:new Date().toISOString()}}
-async function sbPost(row){await sbReq('board',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)})}
-async function sbVoid(id){if(!sbOn()||!id)return;try{await sbReq('board?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'void',updated_at:new Date().toISOString()})})}catch(e){}}
+async function sbPost(row){await bx('qx_bput',{r:row},()=>sbReq('board',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)}))}
+async function sbVoid(id){if(!sbOn()||!id)return;try{await bx('qx_bvoid',{doc:id},()=>sbReq('board?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'void',updated_at:new Date().toISOString()})}))}catch(e){}}
 async function sbPush(r){if(!sbOn()||!r||r.status==='draft')return;const row=sbRow(r);try{await sbPost(row)}catch(e){sbQ=sbQ.filter(x=>x.id!==row.id);sbQ.push(row);put('meta',{k:'sbq',q:sbQ.slice(-300)}).catch(()=>{})}}
 async function sbFlush(){if(!sbQ.length)return;const q=sbQ;sbQ=[];for(const row of q){try{await sbPost(row)}catch(e){sbQ.push(row)}}put('meta',{k:'sbq',q:sbQ.slice(-300)}).catch(()=>{})}
-async function sbPull(){if(clOn()&&board.length&&Date.now()-brdAt<60000)return;brdAt=Date.now();const rows=await sbReq('board?select=*&order=at.desc&limit=600');const old=new Set(board.map(b=>b.id));board=Array.isArray(rows)?rows.filter(r=>r.status!=='void'):[];if(live.sbAt)board.forEach(b=>{if(!old.has(b.id)&&!recs.some(r=>r.id===b.id))live.fresh.add(b.id)})}
+async function sbPull(){if(clOn()&&board.length&&Date.now()-brdAt<60000)return;brdAt=Date.now();const rows=await bx('qx_bget',{},()=>sbReq('board?select=*&order=at.desc&limit=600'));const old=new Set(board.map(b=>b.id));board=Array.isArray(rows)?rows.filter(r=>r.status!=='void'):[];if(live.sbAt)board.forEach(b=>{if(!old.has(b.id)&&!recs.some(r=>r.id===b.id))live.fresh.add(b.id)})}
 function sbSynth(b){const t=Date.parse(b.at)||Date.now();return{id:b.id,_remote:true,_res:b.result==='bad'?'fail':b.result==='ok'?'pass':'',wo:{workNo:b.work_no||'',orderNo:b.order_no||'',name:''},status:b.status==='done'?'approved':'submitted',inspector:b.inspector||'',approver:b.approver||'',self:b.approver==='檢驗員簽核',submittedAt:t,createdAt:t,items:[]}}
 function mergeBoard(from){const ids=new Set(),out=[];for(const r of recs){if(r.status==='draft')continue;if((r.submittedAt||r.createdAt)<from)continue;ids.add(r.id);if(!isVoid(r))out.push(r)}for(const b of board){if(ids.has(b.id))continue;if((Date.parse(b.at)||0)<from)continue;out.push(sbSynth(b))}return out.sort((x,y)=>((y.submittedAt||y.createdAt||0)-(x.submittedAt||x.createdAt||0)))}
 async function sbSync(){if(!sbOn()||!navigator.onLine)return;try{await sbFlush();await pullAuth();await sbPull();live.sbAt=Date.now();live.sbErr=''}catch(e){live.sbErr=e.message==='Failed to fetch'?'目前連不到雲端看板':String(e.message).slice(0,90)}
@@ -1027,8 +1034,6 @@ let me=null;
 const loggedIn=()=>!!me;
 const pwh=async(pw,salt)=>{let x=await sha(salt+'|'+pw);for(let i=0;i<2000;i++)x=await sha(x+salt);return x};
 const roleOf=n=>cfg.supervisors.map(nameOf).includes(n)?'sup':'insp';
-async function sbStaffGet(name){if(!sbOn())throw Error('no-sb');const r=await sbReq('staff?select=*&name=eq.'+encodeURIComponent(name)+'&limit=1');return(r&&r[0])||null}
-async function sbStaffPut(row){await sbReq('staff',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({...row,updated_at:new Date().toISOString()})})}
 async function doLogin(name){
   const role=roleOf(name);const pw=(cfg.pw=cfg.pw||{});const rec=pw[name];
   if(!rec){
@@ -1070,7 +1075,7 @@ V.login=()=>{const B=Object.keys(cfg.bind||{}),on=B.includes(cfg.lastLogin)?cfg.
    u0 還沒用、u1 用過一次（iPhone 的 Safari，還能在主畫面 App 再用一次）、u2 用完、off 已解除。連結裡的密碼只存雜湊值。 */
 const INV_DAYS=7, STAND=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true, IQ='board?order_no=eq.INVITE';
 let inv=[], invAt=0, supAt=0, bindAt=0;
-const loadInv=async()=>{invAt=Date.now();inv=await sbReq(IQ+'&select=work_no,inspector,at,updated_at&order=at.desc&limit=400')||[];if($('#bindc'))$('#bindc').innerHTML=bindRows()};
+const loadInv=async()=>{invAt=Date.now();inv=await bx('qx_ilist',{},()=>sbReq(IQ+'&select=work_no,inspector,at,updated_at&order=at.desc&limit=400'))||[];if($('#bindc'))$('#bindc').innerHTML=bindRows()};
 const bindSt=n=>{const a=inv.filter(x=>x.inspector===n),b=a.filter(x=>/^u[12]$/.test(x.work_no)).length;if(b)return['set',T('已綁定')+(b>1?`（${b} 支手機）`:'')];
   const w=a.filter(x=>x.work_no==='u0');return w.some(x=>Date.now()-Date.parse(x.at)<INV_DAYS*864e5)?['wait',T('已邀請，等他綁定')]:w.length?['unset',T('邀請已過期')]:['unset',T('未綁定')]};
 function bindRows(){if(sbOn()&&Date.now()-invAt>15000)loadInv().catch(()=>{const e=$('#bindc .bnote');if(e)e.textContent='連不到雲端，目前看不到綁定狀態。'});
@@ -1082,21 +1087,21 @@ async function enter(n){me={name:n,role:roleOf(n)};cfg.lastLogin=n;await saveCfg
 async function dropBind(n){if(cfg.bind)delete cfg.bind[n];if(cfg.pw)delete cfg.pw[n];await saveCfg();if(me?.name===n){if(view==='rec')await flush();if(cfg.clk&&!Object.keys(cfg.bind||{}).length){await clSync();await clLeave()}me=null;await del('meta','me');$$('dialog[open]').forEach(d=>{d.close();d.remove()});go('login');toast('主管已解除這支手機的綁定，請重新向主管要邀請',1)}else if(view==='login')render()}
 // 舊手機補登記，並檢查有沒有被主管解除
 async function checkBind(force){if(!sbOn()||!navigator.onLine||(!force&&Date.now()-bindAt<3e5))return;bindAt=Date.now();const B=cfg.bind||{};
-  try{for(const[n,b]of Object.entries(B))if(b.old){const t=new Date(b.t).toISOString();await sbPost({id:b.id,work_no:'u2',order_no:'INVITE',result:'',status:'void',inspector:n,approver:'',at:t,updated_at:new Date().toISOString()});delete b.old;await saveCfg()}
-    const ids=Object.values(B).map(b=>b.id);if(!ids.length)return;const off=(await sbReq(`board?select=id,work_no&id=in.(${ids.join(',')})`)||[]).filter(x=>x.work_no==='off').map(x=>x.id);
+  try{for(const[n,b]of Object.entries(B))if(b.old&&cfg.clk){const t=new Date(b.t).toISOString();await bx('qx_ireg',{doc:b.id,who:n,t0:t},()=>sbReq('board',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:b.id,work_no:'u2',order_no:'INVITE',result:'',status:'void',inspector:n,approver:'',at:t,updated_at:new Date().toISOString()})}));delete b.old;await saveCfg()}
+    const ids=Object.values(B).map(b=>b.id);if(!ids.length)return;const off=(await bx('qx_ichk',{ids},()=>sbReq(`board?select=id,work_no&id=in.(${ids.join(',')})`),1)||[]).filter(x=>x.work_no==='off').map(x=>x.id);
     for(const[n,b]of Object.entries(B))if(off.includes(b.id))await dropBind(n)}catch(e){bindAt=Date.now()-24e4}}
 setInterval(()=>{if(!document.hidden)checkBind()},60000);
 async function redeem(code){let o;try{o=await unpack(code);if(o.v!==1||!/^inv-\w{10,}$/.test(o.i)||!o.t||!o.n)throw 0}catch(e){return void await dialog({title:'邀請連結不完整',body:'請長按 LINE 裡的邀請，複製整段文字再貼上，或請主管重新邀請。<br><br><span lang="vi">Liên kết mời không đầy đủ. Hãy sao chép toàn bộ tin nhắn hoặc nhờ chủ quản mời lại.</span>',buttons:[{t:T('關閉'),v:'',c:'pri'}]})}
   const n=S(o.n),url=invUrl(code),say=(t,b)=>dialog({title:t,body:b,buttons:[{t:T('關閉'),v:'',c:'pri'}]});
   if(INLINE){const a=await dialog({title:'請改用瀏覽器開啟',body:'在 LINE 裡面不能綁定。請按「複製邀請」，再用 Chrome 或 Safari 打開貼上。<br><br><span lang="vi">Không thể liên kết trong LINE. Hãy sao chép và mở bằng Chrome hoặc Safari.</span>',buttons:[{t:T('關閉'),v:''},{t:'複製邀請',v:'y',c:'pri'}]});if(a.v)await copy(url);return}
-  let row;const load=async()=>row=(await sbReq('board?select=*&id=eq.'+o.i)||[])[0];
+  let row;const load=async()=>row=(await bx('qx_iget',{doc:o.i,sec:o.t},()=>sbReq('board?select=*&id=eq.'+o.i),1)||[])[0];
   try{await load()}catch(e){return void await say('連不到雲端','綁定需要網路。請確認網路後，再點一次邀請連結。<br><br><span lang="vi">Cần có mạng để liên kết. Hãy kiểm tra mạng và mở lại liên kết.</span>')}
   const bad=!row||row.order_no!=='INVITE'||row.inspector!==n||row.approver!==await sha(o.i+'|'+o.t)?'這個邀請無效':row.work_no==='off'?'這個邀請已經取消':row.work_no==='u2'?'這個邀請已經用過了':!/^u[01]$/.test(row.work_no)?'這個邀請無效':Date.now()-Date.parse(row.at)>INV_DAYS*864e5?'這個邀請已經過期':'';
   if(bad){if(cfg.bind?.[n]?.id===o.i){if(!me)toast('這支手機已經綁定，直接輸入密碼登入就好');return}return void await say(bad,`請主管重新用 LINE 邀請 <b>${esc(n)}</b>。<br><br><span lang="vi">Lời mời không còn hiệu lực. Nhờ chủ quản mời lại.</span>`)}
   const q=await dialog({title:`你是 ${n} 嗎？`,body:`這是主管給 <b>${esc(n)}</b> 的邀請，只能由本人在自己的手機上綁定。<br><br><span lang="vi">Đây là lời mời dành cho <b>${esc(n)}</b>. Chỉ chính người này được liên kết trên máy của mình.</span>`,buttons:[{t:'不是我',v:''},{t:'是，開始綁定',v:'y',c:'pri'}]});if(!q.v)return;
   const a=await dialog({title:n+'・'+T('設定密碼'),body:'以後登入就點自己的名字，再輸入這組密碼。<br><span lang="vi">Lần sau chọn tên của bạn và nhập mật khẩu này.</span>',fields:[{k:'p',label:T('設定密碼')+(lang==='vi'?'':' / Đặt mật khẩu'),type:'password'},{k:'q',label:T('再輸入一次')+(lang==='vi'?'':' / Nhập lại'),type:'password'}],buttons:[{t:T('取消'),v:''},{t:'完成綁定',v:'y',c:'pri'}],check:a=>a.p.length<4?T('密碼至少 4 個字'):a.p!==a.q?T('兩次密碼不同'):''});if(!a.v)return;
   const again=IOS&&!STAND()&&row.work_no==='u0';let ok;
-  try{ok=await sbReq(`board?id=eq.${o.i}&work_no=eq.${row.work_no}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({work_no:again?'u1':'u2',...(again?{}:{result:''}),updated_at:new Date().toISOString()})})}catch(e){return void await say('連不到雲端','還沒綁定完成，請確認網路後再點一次邀請連結。')}
+  try{ok=await bx('qx_iuse',{doc:o.i,sec:o.t,st:row.work_no,nx:again?'u1':'u2'},()=>sbReq(`board?id=eq.${o.i}&work_no=eq.${row.work_no}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({work_no:again?'u1':'u2',...(again?{}:{result:''}),updated_at:new Date().toISOString()})}),1)}catch(e){return void await say('連不到雲端','還沒綁定完成，請確認網路後再點一次邀請連結。')}
   if(!ok||!ok.length)return void await say('這個邀請已經用過了','請主管重新邀請。');
   const L=x=>Array.isArray(x)?x.map(S).filter(Boolean):[];if(L(o.l).length)cfg.inspectors=L(o.l);if(L(o.s).length)cfg.supervisors=L(o.s);if(o.a!==undefined)cfg.archiveMail=S(o.a);if(o.c!==undefined)cfg.clerkMail=S(o.c);if(Array.isArray(o.y)&&o.y.length===3)cfg.sync={d:S(o.y[0]),f:S(o.y[1]),o:low(o.y[2])};
   const salt=rid(12);(cfg.pw=cfg.pw||{})[n]={salt,hash:await pwh(a.p,salt),role:roleOf(n)};(cfg.bind=cfg.bind||{})[n]={id:o.i,t:Date.now()};await saveCfg();
@@ -1108,14 +1113,14 @@ const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('已複製
 Object.assign(VI,{'貼上邀請連結':'Dán liên kết mời','綁定這支手機':'Liên kết máy này','點自己的名字':'Chọn tên của bạn','忘記密碼、收到新邀請':'Quên mật khẩu, có lời mời mới','忘記密碼時，請主管再用 LINE 邀請你一次，點開連結就能重新設定。':'Nếu quên mật khẩu, nhờ chủ quản mời lại qua LINE, mở liên kết để đặt lại.','請輸入密碼':'Hãy nhập mật khẩu','請先貼上主管傳給你的邀請':'Hãy dán lời mời của chủ quản','已邀請，等他綁定':'Đã mời, chờ liên kết','邀請已過期':'Lời mời hết hạn'});
 document.addEventListener('submit',e=>{if(e.target.id==='lgf'){e.preventDefault();A.lgo()}});
 Object.assign(A,{
-  invite:async b=>{const n=b.dataset.n;if(!await supOk())return;const id='inv-'+rid(14),t=rid(20),now=new Date().toISOString();
-    try{await sbReq(`${IQ}&work_no=eq.u0&inspector=eq.${encodeURIComponent(n)}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({work_no:'off',result:'',updated_at:now})});await sbPost({id,work_no:'u0',order_no:'INVITE',result:cfg.clk?await clEnc({k:cfg.clk},id,await clKey(t,'inv')):'',status:'void',inspector:n,approver:await sha(id+'|'+t),at:now,updated_at:now})}catch(e){return toast('連不到雲端，暫時不能邀請，請稍後再試',1)}
+  invite:async b=>{const n=b.dataset.n;if(!cfg.clk)return toast('請先在上面的「雲端同步」接上雲端，再邀請同事',1);if(!await supOk())return;const id='inv-'+rid(14),t=rid(20),now=new Date().toISOString();
+    try{const bd=await clEnc({k:cfg.clk},id,await clKey(t,'inv')),h=await sha(id+'|'+t);await bx('qx_inew',{doc:id,who:n,hash:h,body:bd},async()=>{await sbReq(`${IQ}&work_no=eq.u0&inspector=eq.${encodeURIComponent(n)}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({work_no:'off',result:'',updated_at:now})});await sbReq('board',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id,work_no:'u0',order_no:'INVITE',result:bd,status:'void',inspector:n,approver:h,at:now,updated_at:now})})})}catch(e){return toast('連不到雲端，暫時不能邀請，請稍後再試',1)}
     const url=invUrl(await pack({v:1,i:id,t,n,l:cfg.inspectors,s:cfg.supervisors,a:cfg.archiveMail||'',c:cfg.clerkMail||'',...(cfg.sync?{y:[cfg.sync.d,cfg.sync.f,cfg.sync.o]}:{})}));
     const m=`【TLI-QX 成品檢驗】邀請 ${n} 綁定\n請點下面的連結，設定自己的密碼就能登入。${INV_DAYS} 天內有效，只能用在你自己的手機，請不要轉傳。\nMời ${n} liên kết tài khoản. Mở liên kết và đặt mật khẩu của bạn. Có hiệu lực ${INV_DAYS} ngày, không chuyển tiếp.\n${url}`;
     jr('帳號','邀請綁定',n);loadInv().catch(()=>{});const a=await dialog({title:`邀請 ${n}`,body:`邀請準備好了。按「用 LINE 傳送」，選 <b>${esc(n)}</b> 本人傳給他。<br><br>${INV_DAYS} 天內有效，綁定後就失效。之前還沒用的邀請會自動取消。`,buttons:[{t:'複製',v:'c'},{t:'用 LINE 傳送',v:'l',c:'pri'}]});
     if(a.v==='l')await lineSend(m);else if(a.v==='c')await copy(m)},
   unbind:async b=>{const n=b.dataset.n;if(n===me?.name||!await supOk())return;const a=await dialog({title:`解除 ${n} 的綁定？`,body:'他的手機連上網路後會自動登出，要重新邀請才能再登入。已完成的報告不受影響。',buttons:[{t:T('取消'),v:''},{t:'解除綁定',v:'y',c:'pri'}]});if(!a.v)return;
-    try{await sbReq(`${IQ}&inspector=eq.${encodeURIComponent(n)}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({work_no:'off',result:'',updated_at:new Date().toISOString()})})}catch(e){return toast('連不到雲端，還沒解除，請稍後再試',1)}
+    try{await bx('qx_ioff',{who:n},()=>sbReq(`${IQ}&inspector=eq.${encodeURIComponent(n)}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({work_no:'off',result:'',updated_at:new Date().toISOString()})}))}catch(e){return toast('連不到雲端，還沒解除，請稍後再試',1)}
     await jr('帳號','解除綁定',n);
     if(cfg.bind?.[n])await dropBind(n);toast(`已解除 ${n} 的綁定`);loadInv().catch(()=>{})},
   lgbind:async()=>{const t=$('#lginv').value.trim(),m=t.match(/#i=([\w-]+)/)||t.match(/^([\w-]{40,})$/);if(!m)return toast(T('請先貼上主管傳給你的邀請'),1);await redeem(m[1])},
