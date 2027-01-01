@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'self';style-src 'unsafe-inline';img-src 'self' data:;manifest-src 'self';worker-src 'self';connect-src 'self' https://translate.googleapis.com https://api.mymemory.translated.net;base-uri 'none';form-action 'none'">
+<meta name="theme-color" content="#fff5f9">
+<meta name="robots" content="noindex">
+<title>中越翻譯｜TLI-QX</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#fff5f9;--card:#fff;--ink:#1e2b58;--mut:#5b627c;--line:#f6d3e3;--zh:#d6126f;--zhd:#a90b55;--zhs:#ffe3ef;--vi:#1e2b58;--vid:#101a3d;--vis:#e8ecf8;--bad:#b4232a;--bads:#fdeaea;--warn:#7a4b00;--warns:#fff1cf}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #1e2b58;outline-offset:2px}
+#app{height:100vh;height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+.side{flex:1 1 0;min-height:0;background:var(--card);border-radius:26px;padding:14px 16px 16px;display:flex;flex-direction:column;border:2px solid transparent;box-shadow:0 4px 18px #d6126f17}
+.side.zh{--c:var(--zh);--d:var(--zhd);--s:var(--zhs)}.side.vi{--c:var(--vi);--d:var(--vid);--s:var(--vis)}
+#app.face .side.vi{transform:rotate(180deg)}
+.side.on{border-color:var(--c)}
+.who{display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--c);font-size:15px}
+.who button{border:0;background:none;color:var(--c);font-weight:700;min-height:40px;padding:0 4px}
+.txt{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:4px 0}
+.big{font-size:clamp(22px,7vw,32px);font-weight:700;line-height:1.35;overflow-wrap:anywhere;margin:auto 0}.big.m{font-size:clamp(20px,5.6vw,26px)}.big.s{font-size:18px}.big:has(+.sub){margin-bottom:0}
+.big.ph{color:var(--mut);font-size:18px;font-weight:500}
+.sub{color:var(--mut);font-size:15px;margin:6px 0 auto;overflow-wrap:anywhere}
+.alert{background:var(--warns);color:var(--warn);border-radius:12px;padding:8px 12px;font-size:15px;font-weight:600;margin-top:8px}
+.alert.bad{background:var(--bads);color:var(--bad)}
+.alert button{border:0;border-radius:10px;background:var(--bad);color:#fff;font-weight:700;padding:8px 14px;min-height:40px;margin-top:6px;display:block}
+.ctl{display:flex;gap:10px;align-items:center;margin-top:8px}
+.mic{flex:1;min-height:60px;border:0;border-radius:99px;background:var(--c);box-shadow:0 4px 0 var(--d);color:#fff;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.mic:active{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}.mic.rec{background:#fff;color:var(--c);box-shadow:inset 0 0 0 3px var(--c);animation:p 1.3s infinite}
+@keyframes p{50%{box-shadow:inset 0 0 0 3px var(--c),0 0 0 7px var(--s)}}
+.ib{width:60px;min-height:60px;flex:none;border:0;border-radius:50%;background:var(--s);color:var(--c);display:grid;place-items:center}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.type{display:flex;gap:8px;margin-top:8px}.type input{flex:1;min-width:0;border:2px solid var(--line);border-radius:99px;padding:0 18px;min-height:52px;font-size:18px}.type button{border:0;border-radius:99px;background:var(--c);color:#fff;font-weight:700;padding:0 18px;min-height:52px}
+.mid{display:flex;gap:8px}.mid{padding-bottom:4px}.mid button{flex:1;min-height:48px;border:2px solid #ffb9d6;border-radius:99px;background:#fff;color:var(--zhd);font-weight:700;font-size:16px;box-shadow:0 4px 0 #ffb9d6}.mid button:active{transform:translateY(3px);box-shadow:0 1px 0 #ffb9d6}.mid button:first-child{flex:1.700}
+.note{font-size:12.500px;color:var(--mut);text-align:center;margin:0}
+.ban{background:var(--warns);color:var(--warn);border-radius:14px;padding:10px 14px;font-size:15px;font-weight:600}.ban a{color:inherit;font-weight:700}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;max-height:88dvh;border-radius:28px 28px 0 0;color:var(--ink);background:var(--bg)}dialog::backdrop{background:#2b0f2099}
+.sh{display:flex;flex-direction:column;max-height:inherit;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.sh header{display:flex;align-items:center;justify-content:space-between}.sh h2{margin:0;font-size:20px}.sh header button{border:0;background:var(--zhs);color:var(--zhd);border-radius:99px;min-height:44px;padding:0 16px;font-weight:700}
+.tabs{flex:none;display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}.tabs button{flex:none;border:2px solid #ffd3e5;border-radius:99px;background:#fff;min-height:44px;padding:0 16px;font-weight:700}.tabs .on{background:var(--zh);border-color:var(--zh);color:#fff}
+.list{overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;min-height:0}.list>*{flex:none}
+.p{display:flex;background:var(--card);border-radius:18px;overflow:hidden}.p>button:first-child{flex:1;text-align:left;border:0;background:none;padding:12px 14px;min-height:56px}.p b{display:block;font-size:18px}.p span{color:var(--zhd);font-size:16px}.p .x{border:0;background:none;color:var(--bad);padding:0 16px;font-weight:700}
+.add{display:grid;gap:8px;background:var(--card);border-radius:14px;padding:12px}.add input{border:2px solid var(--line);border-radius:12px;min-height:48px;padding:0 12px;width:100%}.add button{border:0;border-radius:99px;background:var(--zh);color:#fff;font-weight:700;min-height:48px}
+.empty{color:var(--mut);text-align:center;padding:24px 10px}
+.hd{flex:none;display:flex;align-items:center;gap:12px;padding:10px 12px;margin:10px 0 4px;border-radius:24px;background-color:#ff3d94;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 143'%3E%3Cpath fill='%23ffffff' fill-opacity='.36' d='M-1.1 6a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0M11.7 6a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M24.5 6a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M37.3 6a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M50.1 6a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M62.9 6a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0M75.7 6a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M88.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M101.3 6a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0M114.1 6a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0M126.9 6a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0-6.2 0M139.7 6a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0-6.6 0M152.5 6a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M165.3 6a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0M178.1 6a3.9 3.9 0 1 0 7.8 0a3.9 3.9 0 1 0-7.8 0M190.9 6a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0-8.2 0M203.7 6a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0-8.6 0M216.5 6a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M229.3 6a4.7 4.7 0 1 0 9.4 0a4.7 4.7 0 1 0-9.4 0M242.1 6a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0-9.8 0M254.9 6a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0-10.2 0M267.7 6a5.3 5.3 0 1 0 10.6 0a5.3 5.3 0 1 0-10.6 0M280.5 6a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0M293.3 6a5.7 5.7 0 1 0 11.4 0a5.7 5.7 0 1 0-11.4 0M5.7 17a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0-1.6 0M18.5 17a1.0 1.0 0 1 0 2 0a1.0 1.0 0 1 0-2 0M31.3 17a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M44.1 17a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M56.9 17a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M69.7 17a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0M82.5 17a2.0 2.0 0 1 0 4 0a2.0 2.0 0 1 0-4 0M95.3 17a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M108.1 17a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0M120.9 17a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0M133.7 17a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0M146.5 17a3.0 3.0 0 1 0 6 0a3.0 3.0 0 1 0-6 0M159.3 17a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M172.1 17a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0M184.8 17a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0M197.6 17a3.9 3.9 0 1 0 7.8 0a3.9 3.9 0 1 0-7.8 0M210.4 17a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0-8.2 0M223.2 17a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0-8.6 0M236 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M248.8 17a4.7 4.7 0 1 0 9.4 0a4.7 4.7 0 1 0-9.4 0M261.6 17a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0-9.8 0M274.4 17a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0-10.2 0M287.2 17a5.3 5.3 0 1 0 10.6 0a5.3 5.3 0 1 0-10.6 0M300 17a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0M-0.6 28a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0-1.2 0M12.2 28a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0-1.6 0M25 28a1.0 1.0 0 1 0 2 0a1.0 1.0 0 1 0-2 0M37.8 28a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M50.6 28a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M63.4 28a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M76.2 28a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0M89 28a2.0 2.0 0 1 0 4 0a2.0 2.0 0 1 0-4 0M101.8 28a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M114.6 28a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0M127.4 28a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0M140.2 28a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0M153 28a3.0 3.0 0 1 0 6 0a3.0 3.0 0 1 0-6 0M165.8 28a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M178.6 28a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0M191.4 28a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M204.2 28a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M217 28a4.0 4.0 0 1 0 8 0a4.0 4.0 0 1 0-8 0M229.8 28a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0-8.4 0M242.6 28a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0-8.8 0M255.4 28a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M268.2 28a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0-9.6 0M281 28a5.0 5.0 0 1 0 10 0a5.0 5.0 0 1 0-10 0M293.8 28a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0-10.4 0M18.9 39a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0-1.2 0M31.7 39a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0-1.6 0M44.5 39a1.0 1.0 0 1 0 2 0a1.0 1.0 0 1 0-2 0M57.3 39a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M70.1 39a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M82.9 39a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M95.7 39a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0M108.5 39a2.0 2.0 0 1 0 4 0a2.0 2.0 0 1 0-4 0M121.3 39a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M134.1 39a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0M146.9 39a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0M159.7 39a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0M172.5 39a3.0 3.0 0 1 0 6 0a3.0 3.0 0 1 0-6 0M185.3 39a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M198.1 39a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0M210.9 39a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M223.7 39a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M236.5 39a4.0 4.0 0 1 0 8 0a4.0 4.0 0 1 0-8 0M249.3 39a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0-8.4 0M262.1 39a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0-8.8 0M274.9 39a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M287.7 39a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0-9.6 0M300.5 39a5.0 5.0 0 1 0 10 0a5.0 5.0 0 1 0-10 0M38.3 50a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0-1.4 0M51.1 50a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0-1.8 0M63.9 50a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0M76.7 50a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M89.5 50a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M102.3 50a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M115.1 50a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M127.9 50a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0M140.7 50a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M153.4 50a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0M166.2 50a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0M179 50a3.0 3.0 0 1 0 6 0a3.0 3.0 0 1 0-6 0M191.8 50a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M204.6 50a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0M217.4 50a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M230.2 50a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M243 50a4.0 4.0 0 1 0 8 0a4.0 4.0 0 1 0-8 0M255.8 50a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0-8.4 0M268.6 50a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0-8.8 0M281.4 50a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M294.2 50a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0-9.6 0M57.8 61a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0-1.4 0M70.6 61a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0-1.8 0M83.4 61a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0M96.2 61a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M109 61a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M121.8 61a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M134.6 61a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M147.4 61a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0M160.2 61a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M173 61a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M185.8 61a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0M198.6 61a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0M211.4 61a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0-6.2 0M224.2 61a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0-6.6 0M237 61a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M249.8 61a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0M262.6 61a3.9 3.9 0 1 0 7.8 0a3.9 3.9 0 1 0-7.8 0M275.4 61a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0-8.2 0M288.2 61a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0-8.6 0M301 61a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M64.3 72a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0-1.4 0M77.1 72a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0-1.8 0M89.9 72a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0M102.7 72a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M115.5 72a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M128.3 72a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M141.1 72a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M153.9 72a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0M166.7 72a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M179.5 72a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M192.3 72a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0M205.1 72a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0M217.9 72a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0-6.2 0M230.7 72a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0-6.6 0M243.5 72a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M256.3 72a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0M269.1 72a3.9 3.9 0 1 0 7.8 0a3.9 3.9 0 1 0-7.8 0M281.9 72a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0-8.2 0M294.7 72a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0-8.6 0M83.9 83a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0-1.2 0M96.7 83a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0-1.6 0M109.5 83a1.0 1.0 0 1 0 2 0a1.0 1.0 0 1 0-2 0M122.3 83a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M135.1 83a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M147.8 83a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M160.6 83a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M173.4 83a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0M186.2 83a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M199 83a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M211.8 83a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0M224.6 83a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0M237.4 83a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0-6.2 0M250.2 83a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0-6.6 0M263 83a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M275.8 83a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0M288.6 83a3.9 3.9 0 1 0 7.8 0a3.9 3.9 0 1 0-7.8 0M301.4 83a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0-8.2 0M90.4 94a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0-1.2 0M103.2 94a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0-1.6 0M116 94a1.0 1.0 0 1 0 2 0a1.0 1.0 0 1 0-2 0M128.8 94a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M141.6 94a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M154.4 94a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M167.2 94a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0M180 94a2.0 2.0 0 1 0 4 0a2.0 2.0 0 1 0-4 0M192.8 94a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M205.6 94a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0M218.4 94a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0M231.2 94a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0M244 94a3.0 3.0 0 1 0 6 0a3.0 3.0 0 1 0-6 0M256.8 94a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M269.6 94a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0M282.4 94a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M295.2 94a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0M109.9 105a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0-1.2 0M122.7 105a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0-1.6 0M135.5 105a1.0 1.0 0 1 0 2 0a1.0 1.0 0 1 0-2 0M148.3 105a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M161.1 105a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M173.9 105a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M186.7 105a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0M199.5 105a2.0 2.0 0 1 0 4 0a2.0 2.0 0 1 0-4 0M212.3 105a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M225.1 105a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0M237.9 105a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0M250.7 105a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0M263.5 105a3.0 3.0 0 1 0 6 0a3.0 3.0 0 1 0-6 0M276.3 105a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M289.1 105a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0M301.9 105a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M129.2 116a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0-1.6 0M142 116a1.0 1.0 0 1 0 2 0a1.0 1.0 0 1 0-2 0M154.8 116a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M167.6 116a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M180.4 116a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M193.2 116a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0M206 116a2.0 2.0 0 1 0 4 0a2.0 2.0 0 1 0-4 0M218.8 116a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M231.6 116a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0M244.4 116a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0M257.2 116a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0M270 116a3.0 3.0 0 1 0 6 0a3.0 3.0 0 1 0-6 0M282.8 116a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M295.6 116a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0M148.8 127a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0-1.4 0M161.6 127a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0-1.8 0M174.4 127a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0M187.2 127a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M200 127a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M212.8 127a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M225.6 127a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M238.4 127a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0M251.2 127a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M264 127a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M276.8 127a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0M289.6 127a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0M302.4 127a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0-6.2 0M155.3 138a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0-1.4 0M168.1 138a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0-1.8 0M180.9 138a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0M193.7 138a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M206.5 138a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M219.3 138a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M232.1 138a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M244.9 138a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0M257.7 138a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M270.5 138a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M283.3 138a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0M296.1 138a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0'/%3E%3C/svg%3E");background-size:cover;background-position:100% 50%;box-shadow:0 5px 0 #c4105f}
+.hd a{width:48px;height:48px;flex:none;border-radius:50%;background:#fff;color:var(--zhd);display:grid;place-items:center;box-shadow:0 4px 0 #ffb9d6}.hd a:active{transform:translateY(3px);box-shadow:0 1px 0 #ffb9d6}
+.hd>div{background:#fff;border:3px solid #1e2b58;border-radius:18px;padding:5px 16px 6px;min-width:0}.hd h1{margin:0;font-size:20px;line-height:1.25;font-weight:900}.hd p{margin:0;font-size:13px;line-height:1.3;color:var(--mut)}
+.hd .mas{width:92px;height:auto;margin:-24px 0 -10px auto;overflow:visible;stroke:none}
+@media (max-height:700px){.hd{padding:6px 10px;margin-top:4px}.hd p{display:none}.hd .mas{width:66px;margin:-12px 0 -6px auto}}
+@media (max-height:600px){.note{display:none}.mic,.ib{min-height:52px}}
+@media (prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+</style>
+</head>
+<body>
+<div id="app" class="face">
+  <header class="hd"><a href="./" id="bk" aria-label="返回檢驗"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1>中越翻譯</h1><p lang="vi">Dịch Trung – Việt</p></div><svg class="mas" viewBox="4 4 150 142" aria-hidden="true"><g fill="none" stroke="#1e2b58" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M58 116v20M86 116v20M37 78Q14 74 16 50"/><path d="M107 78Q128 80 130 60"/></g><g fill="#1e2b58"><rect x="42" y="132" width="22" height="11" rx="5.500"/><rect x="80" y="132" width="22" height="11" rx="5.500"/></g><circle cx="16" cy="46" r="8" fill="#ffd9b8" stroke="#1e2b58" stroke-width="4"/><rect x="35" y="22" width="74" height="96" rx="17" fill="#fff" stroke="#1e2b58" stroke-width="5"/><rect x="54" y="12" width="36" height="19" rx="9" fill="#ff5aa6" stroke="#1e2b58" stroke-width="4.500"/><circle cx="58" cy="56" r="5.500" fill="#1e2b58"/><circle cx="86" cy="56" r="5.500" fill="#1e2b58"/><circle cx="60" cy="54" r="1.800" fill="#fff"/><circle cx="88" cy="54" r="1.800" fill="#fff"/><path d="M64 66q8 9 16 0" fill="#ff7b6b" stroke="#1e2b58" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="68" r="5" fill="#ffb3a8"/><circle cx="96" cy="68" r="5" fill="#ffb3a8"/><path d="M49 90l5 5 8-9" fill="none" stroke="#0fa58f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 105h45" stroke="#d5dbea" stroke-width="5.500" stroke-linecap="round"/><text x="83" y="95.500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.500" font-weight="800" fill="#5b627c" textLength="28" lengthAdjust="spacingAndGlyphs">VI-ZH</text><path d="M130 62V44" stroke="#1e2b58" stroke-width="9" stroke-linecap="round"/><circle cx="130" cy="26" r="17" fill="#bfeaff" stroke="#1e2b58" stroke-width="5"/><path d="M121 25a10 10 0 0 1 8-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="130" cy="60" r="7.500" fill="#ffd9b8" stroke="#1e2b58" stroke-width="4"/></svg></header>
+  <div id="ban" class="ban" hidden></div>
+  <section class="side vi" data-l="vi" lang="vi"></section>
+  <div class="mid"><button data-a="phr">常用句 / Câu mẫu</button><button class="l" data-a="flip" id="flip">轉向</button></div>
+  <section class="side zh" data-l="zh"></section>
+  <p class="note">請勿輸入客戶、品號等公司資料；數字請用紙本確認。</p>
+</div>
+<dialog id="dlg"><div class="sh"><header><h2>常用句</h2><button data-a="close">關閉</button></header><div class="tabs" id="tabs"></div><div class="list" id="list"></div></div></dialog>
+<script>
+'use strict';
+/* 中越翻譯（從檢驗首頁的夾板小人進來）：固定用語優先，其餘交給線上翻譯。對話內容不儲存，關掉就清空；只有自己加的常用句會存在這支手機。 */
+const VER='1',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 常用句：中文|越南文。要改說法只改這裡。「他說」是給越籍同事按的
+const CATS={
+'品質':`請重新檢查一次|Vui lòng kiểm tra lại một lần nữa
+請量厚度|Vui lòng đo độ dày
+請量尺寸|Vui lòng đo kích thước
+請看外觀有沒有問題|Vui lòng xem ngoại quan có vấn đề gì không
+這批合格|Lô này đạt
+這批不合格|Lô này không đạt
+請把不良品分開放|Vui lòng để riêng hàng lỗi
+這個需要重工|Cái này cần làm lại
+請留樣品給我|Vui lòng để lại mẫu cho tôi
+請拍照給我|Vui lòng chụp ảnh gửi cho tôi
+不良品有多少？|Có bao nhiêu hàng lỗi?
+從什麼時候開始的？|Tình trạng này bắt đầu từ khi nào?`,
+'機台':`請先停機|Vui lòng dừng máy trước
+可以開機了|Có thể chạy máy rồi
+機台有什麼問題？|Máy bị vấn đề gì?
+請把速度調慢|Vui lòng giảm tốc độ
+請檢查溫度|Vui lòng kiểm tra nhiệt độ
+請通知維修人員|Vui lòng báo nhân viên sửa máy
+這卷先不要動|Tạm thời đừng động vào cuộn này`,
+'出貨':`這批先不要出貨|Tạm thời đừng xuất lô hàng này
+請放到待判區|Vui lòng để vào khu chờ xử lý
+請貼標籤|Vui lòng dán nhãn
+標籤貼錯了|Dán sai nhãn rồi
+請確認數量|Vui lòng xác nhận số lượng
+可以包裝了|Có thể đóng gói rồi
+今天要完成|Hôm nay phải làm xong`,
+'安全':`小心，很危險|Cẩn thận, rất nguy hiểm
+手不要伸進機台|Đừng đưa tay vào máy
+很燙，不要碰|Rất nóng, đừng chạm vào
+請戴手套|Vui lòng đeo găng tay
+請戴口罩|Vui lòng đeo khẩu trang
+地上很滑|Sàn rất trơn
+你有受傷嗎？|Bạn có bị thương không?`,
+'溝通':`你聽得懂嗎？|Bạn có hiểu không?
+請說慢一點|Vui lòng nói chậm lại
+請再說一次|Vui lòng nói lại một lần nữa
+請等一下|Vui lòng đợi một chút
+請跟我來|Vui lòng đi theo tôi
+請問主管|Vui lòng hỏi quản lý
+謝謝你|Cảm ơn bạn`,
+'他說 / Tôi nói':`我聽不懂|Tôi không hiểu
+我做完了|Tôi làm xong rồi
+這樣做對嗎？|Làm thế này đúng không?
+機台壞了|Máy bị hỏng rồi
+材料用完了|Hết vật liệu rồi
+我需要幫忙|Tôi cần giúp đỡ
+我受傷了|Tôi bị thương rồi
+我身體不舒服|Tôi thấy không khỏe
+我要去廁所|Tôi muốn đi vệ sinh`};
+// 回報短句（和派工系統同一套說法）
+const MORE=`正常|Bình thường
+一切正常|Mọi thứ bình thường
+沒有問題|Không có vấn đề gì
+沒問題|Không có vấn đề gì
+無異常|Không có bất thường
+沒有異常|Không có bất thường
+有異常|Có bất thường
+完成|Hoàn thành
+已完成|Đã xong
+還沒完成|Chưa xong
+尚未完成|Chưa xong
+處理中|Đang làm
+無法完成|Không làm được
+合格|Đạt
+不合格|Không đạt
+全部合格|Tất cả đều đạt
+檢驗合格|Kiểm tra đạt
+檢驗不合格|Kiểm tra không đạt
+外觀正常|Ngoại quan bình thường
+外觀不良|Ngoại quan không đạt
+尺寸正常|Kích thước bình thường
+尺寸不符|Kích thước không đúng
+厚度正常|Độ dày bình thường
+厚度不足|Độ dày không đủ
+厚度不均|Độ dày không đều
+封口正常|Đường hàn bình thường
+封口不良|Đường hàn không đạt
+有氣泡|Có bọt khí
+有刮傷|Có vết xước
+有破洞|Có lỗ thủng
+有髒污|Có vết bẩn
+有異物|Có dị vật
+有皺摺|Có nếp nhăn
+有剝離|Có hiện tượng bong tách
+無剝離|Không bong tách
+沒有剝離|Không bong tách
+印刷不良|Lỗi in
+色差|Lệch màu
+有異味|Có mùi lạ
+標籤錯誤|Nhãn sai
+數量正確|Số lượng đúng
+數量不足|Thiếu số lượng
+待料|Chờ vật liệu
+等待材料|Chờ vật liệu
+等待檢驗|Chờ kiểm tra
+等主管確認|Chờ quản lý xác nhận
+需要主管確認|Cần quản lý xác nhận
+已通知主管|Đã báo quản lý
+需要協助|Cần hỗ trợ
+已拍照|Đã chụp ảnh
+已留樣|Đã lưu mẫu
+已包裝|Đã đóng gói
+已重工|Đã làm lại
+需要重工|Cần làm lại
+已隔離|Đã để riêng
+停機中|Máy đang dừng
+機台停機|Máy đang dừng
+機台維修中|Máy đang sửa
+今天做不完|Hôm nay làm không xong
+明天繼續|Ngày mai làm tiếp`;
+// 專業詞：翻譯前先換成固定說法（和檢驗系統同一套說法）
+const TERM=`背封強度|độ bền hàn nhiệt lưng
+下封強度|độ bền hàn nhiệt đáy
+熱封強度|độ bền hàn nhiệt
+層間強度|độ bền giữa các lớp
+殘留溶劑|dung môi tồn dư
+背封|đường hàn lưng
+下封|đường hàn đáy
+套色|độ chồng màu
+色差|lệch màu
+脫層|tách lớp
+分層|tách lớp
+貼合|ghép màng
+分條|chia cuộn
+製袋|làm túi
+夾鏈|khóa kéo
+紙管|ống giấy
+接頭|mối nối
+待判區|khu chờ xử lý
+不良品|hàng lỗi
+重工|làm lại
+重整|xử lý lại
+報廢|báo phế
+抽驗|kiểm tra lấy mẫu
+留樣|lưu mẫu
+漏液|rò rỉ`.split('\n').map(x=>x.split('|'));
+const pairs=t=>t.trim().split('\n').map(x=>x.split('|'));
+const KEY='tv_phrases';let mine=[];try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(x))mine=x.filter(p=>Array.isArray(p)&&typeof p[0]==='string'&&typeof p[1]==='string').slice(0,200)}catch(e){}
+const saveMine=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));return true}catch(e){return false}};
+const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[\s。．.,，、!！?？;；:：]+/g,'');
+function fixed(t,l){const i=l==='zh'?0:1,k=norm(t);for(const p of[...mine,...Object.values(CATS).flatMap(pairs),...pairs(MORE)])if(norm(p[i])===k)return p[1-i];return''}
+function terms(t,l){if(l==='zh')return TERM.reduce((s,[z,v])=>s.split(z).join(` ${v} `),t).replace(/ {2,}/g,' ').trim();return t}
+
+/* 線上翻譯：先 Google，再 MyMemory；每個失敗都換下一個，全部再試一次 */
+const G={zh:'zh-TW',vi:'vi'},M={zh:'zh-TW',vi:'vi-VN'},oth=l=>l==='zh'?'vi':'zh';
+async function getj(u){const c=new AbortController,w=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{signal:c.signal,referrerPolicy:'no-referrer',credentials:'omit'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(w)}}
+const ENG=[async(t,l)=>{const d=await getj(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${G[l]}&tl=${G[oth(l)]}&dt=t&q=${encodeURIComponent(t)}`);return(d?.[0]||[]).map(x=>x?.[0]||'').join('')},
+  async(t,l)=>{const d=await getj(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${M[l]}|${M[oth(l)]}`),o=d?.responseData?.translatedText||'';if(+d?.responseStatus!==200||/MYMEMORY WARNING|QUERY LENGTH|INVALID/i.test(o))throw Error('mm');return o}];
+async function online(t,l){for(let n=0;n<2;n++)for(const f of ENG){try{const o=(await f(t,l)).trim();if(o)return o}catch(e){}}throw Error('fail')}
+// 否定或數字對不起來，就提醒再確認
+const NO={zh:/不|沒|未|無|勿|別/,vi:/không|chưa|đừng|chẳng|chớ|thiếu|cấm/i},CN='零一二三四五六七八九';
+const nums=s=>(s.match(/\d+(?:[.,]\d+)*/g)||[]).map(x=>x.replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.'));
+function risky(a,l,b){const o=oth(l);if(NO[l].test(a.replace(/不良品?|分別|特別|無塵|差不多/g,''))&&!NO[o].test(b))return'neg';const n=nums(b);return nums(a).some(x=>!n.includes(x))?'num':''}
+
+/* 畫面 */
+const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.500"/></svg>',KB='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="5.500" width="19" height="13" rx="3"/><path d="M6.500 9.500h.01M10.200 9.500h.01M13.800 9.500h.01M17.500 9.500h.01M8 14.500h8"/></svg>',SP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.500 9H3v6h3.500L11 19zM15 9a4.500 4.500 0 0 1 0 6M17.800 6.200a8.500 8.500 0 0 1 0 11.600"/></svg>';
+const UI={zh:{n:'中文',hi:'按下面的按鈕說中文',mic:'說中文',stop:'停止',kb:'打字',say:'再唸一次',ph:'輸入中文',go:'翻譯',listen:'正在聽…',wait:'翻譯中…',back:'對方看到的意思：',fail:'翻譯失敗，請檢查網路。你說的話還在。',retry:'再試一次',neg:'「不／沒有」可能翻錯了，請換個說法或再確認。',num:'數字可能翻錯了，請寫下來確認。',
+   err:{'not-allowed':'沒有麥克風權限。請按網址列旁的鎖頭，允許麥克風。','no-speech':'沒有聽到聲音，請再說一次。','network':'語音辨識需要網路，請檢查連線，或改用打字。','audio-capture':'找不到麥克風。',x:'聽不清楚，請再說一次。',no:'這個瀏覽器不能用麥克風，請改用 Chrome，或用打字。'},voice:'這支手機沒有越南文語音，請給對方看文字，或到手機設定下載越南文語音。'},
+ vi:{n:'Tiếng Việt',hi:'Bấm nút bên dưới để nói tiếng Việt',mic:'Nói tiếng Việt',stop:'Dừng',kb:'Gõ chữ',say:'Đọc lại',ph:'Nhập tiếng Việt',go:'Dịch',listen:'Đang nghe…',wait:'Đang dịch…',back:'Người kia thấy là: ',fail:'Không dịch được, hãy kiểm tra mạng. Câu của bạn vẫn còn.',retry:'Thử lại',neg:'Chữ "không" có thể bị dịch sai, hãy nói cách khác hoặc kiểm tra lại.',num:'Con số có thể bị dịch sai, hãy viết ra để kiểm tra.',
+   err:{'not-allowed':'Chưa cho phép dùng micro. Hãy cho phép trong trình duyệt.','no-speech':'Không nghe thấy gì, hãy nói lại.','network':'Cần có mạng để nhận giọng nói. Hãy kiểm tra mạng hoặc gõ chữ.','audio-capture':'Không tìm thấy micro.',x:'Nghe không rõ, hãy nói lại.',no:'Trình duyệt này không dùng được micro. Hãy dùng Chrome hoặc gõ chữ.'},voice:'Máy này chưa có giọng đọc tiếng Trung. Hãy cho người kia xem chữ.'}};
+const S={zh:{},vi:{}};let busy=0,rec=null,recL='',hist=[];
+function draw(l){const e=$(`.side.${l}`),s=S[l],u=UI[l],on=recL===l,ty=$('.type input',e),keep=ty?ty.value:'',foc=ty&&document.activeElement===ty;e.classList.toggle('on',on);
+  e.innerHTML=`<div class="who"><span>${u.n}</span>${s.t&&!s.own&&!s.wait?`<button data-a="say">${u.say}</button>`:''}</div>
+  <div class="txt" aria-live="polite"><p class="big ${s.t&&!s.wait?(s.t.length>(l==='zh'?44:90)?'s':s.t.length>(l==='zh'?20:42)?'m':''):'ph'}">${esc(s.wait?u.wait:s.t||(on?u.listen:u.hi))}</p>${s.sub?`<p class="sub">${esc(s.sub)}</p>`:''}${s.warn?`<div class="alert">⚠ ${esc(u[s.warn])}</div>`:''}${s.err?`<div class="alert bad">${esc(s.err)}${s.again?`<button data-a="again">${u.retry}</button>`:''}</div>`:''}</div>
+  ${s.kb?`<form class="type"><input maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="${u.ph}" placeholder="${u.ph}"><button>${u.go}</button></form>`:''}
+  <div class="ctl"><button class="mic ${on?'rec':''}" data-a="mic">${MIC}${on?u.stop:u.mic}</button><button class="ib" data-a="kb" aria-label="${u.kb}">${KB}</button></div>`;
+  const n=$('.type input',e);if(n){n.value=keep;if(foc||s.fk){n.focus();s.fk=0}}}
+const both=()=>{draw('zh');draw('vi')};
+function show(l,a,b,o={}){const t=oth(l);Object.assign(S[l],{t:a,own:1,sub:o.back||'',warn:o.warn||'',err:'',wait:0,again:0});Object.assign(S[t],{t:b,own:0,sub:'',warn:o.warn||'',err:'',wait:0});both()}
+async function run(l,text){text=text.trim().slice(0,300);if(!text)return;const id=++busy,o=oth(l),u=UI[l];unlock();
+  const f=fixed(text,l);if(f){show(l,text,f);log(l,text,f);return speak(f,o)}
+  Object.assign(S[l],{t:text,own:1,sub:'',warn:'',err:'',again:0,wait:0});Object.assign(S[o],{t:'',sub:'',warn:'',err:'',wait:1});both();let r;
+  try{r=await online(terms(text,l),l)}catch(e){if(id!==busy)return;S[o].wait=0;Object.assign(S[l],{err:u.fail,again:1});return both()}
+  if(id!==busy)return;const w=risky(text,l,r);show(l,text,r,{warn:w});log(l,text,r);speak(r,o);
+  try{const k=await online(r,o);if(id===busy&&recL===''){S[l].sub=u.back+k;draw(l)}}catch(e){}} // 翻回來給說話的人核對
+const log=(l,a,b)=>{hist.unshift(l==='zh'?[a,b,'zh']:[b,a,'vi']);hist.length=Math.min(hist.length,50)};
+
+/* 朗讀 */
+let unl=0;const unlock=()=>{if(unl||!('speechSynthesis'in window))return;unl=1;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}};
+function speak(t,l){if(!('speechSynthesis'in window))return;const code=l==='zh'?'zh-TW':'vi-VN',vs=speechSynthesis.getVoices(),n=v=>v.lang.replace('_','-').toLowerCase(),v=vs.find(v=>n(v)===code.toLowerCase())||vs.find(v=>n(v).startsWith(l));
+  if(vs.length&&!v){const k=oth(l);S[k].err=UI[k].voice;S[k].again=0;draw(k);return}
+  const u=new SpeechSynthesisUtterance(t);u.lang=code;if(v)u.voice=v;u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}
+if('speechSynthesis'in window)speechSynthesis.getVoices();
+
+/* 麥克風：說完自動停，自動翻譯 */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(l){if(rec){const r=rec,same=recL===l;rec=null;recL='';r.onend=r.onresult=r.onerror=null;if(same){const t=S[l].t;try{r.stop()}catch(e){}both();if(t)run(l,t);return}try{r.abort()}catch(e){}}
+  if(!SR){S[l].err=UI[l].err.no;S[l].kb=1;return draw(l)}
+  unlock();if('speechSynthesis'in window)speechSynthesis.cancel();busy++;const r=rec=new SR();recL=l;r.lang=l==='zh'?'zh-TW':'vi-VN';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let text='',bad='';
+  S[l]={kb:S[l].kb,own:1};S[oth(l)]={kb:S[oth(l)].kb};both();
+  r.onresult=e=>{text=[...e.results].map(x=>x[0].transcript).join('').trim();S[l].t=text;const b=$(`.side.${l} .big`);if(b&&text){b.textContent=text;b.classList.remove('ph')}};
+  r.onerror=e=>{bad=e.error};
+  r.onend=()=>{if(rec!==r)return;rec=null;recL='';if(text)run(l,text);else{if(bad!=='aborted')S[l].err=UI[l].err[bad||'x']||UI[l].err.x;both()}};
+  try{r.start()}catch(e){rec=null;recL='';S[l].err=UI[l].err.x;both()}}
+
+/* 常用句與這次的對話 */
+let tab='品質';const TABS=()=>[...Object.keys(CATS),'我的','剛才說的'];
+function sheet(){$('#tabs').innerHTML=TABS().map(t=>`<button data-a="tab" data-t="${esc(t)}" class="${t===tab?'on':''}">${esc(t)}</button>`).join('');const my=tab==='我的',h=tab==='剛才說的',L=my?mine:h?hist:pairs(CATS[tab]);
+  $('#list').innerHTML=(my?`<form class="add" id="add"><input name="z" maxlength="100" placeholder="中文" aria-label="中文" autocomplete="off"><input name="v" maxlength="200" placeholder="越南文（請越籍同事確認）" aria-label="越南文" lang="vi" autocomplete="off"><button>加入常用句</button></form>`:'')+(L.map((p,i)=>`<div class="p"><button data-a="use" data-i="${i}"><b>${esc(p[0])}</b><span lang="vi">${esc(p[1])}</span></button>${my?`<button class="x" data-a="rm" data-i="${i}">刪除</button>`:''}</div>`).join('')||`<p class="empty">${my?'還沒有自己的常用句。':'還沒有對話。關掉網頁後這裡會清空。'}</p>`)}
+const A={mic:b=>listen(b.closest('.side').dataset.l),kb:b=>{const l=b.closest('.side').dataset.l;S[l].kb=!S[l].kb;S[l].fk=S[l].kb;draw(l)},say:b=>{const l=b.closest('.side').dataset.l;speak(S[l].t,l)},again:b=>{const l=b.closest('.side').dataset.l;run(l,S[l].t)},
+  flip:()=>{const f=$('#app').classList.toggle('face');$('#flip').setAttribute('aria-pressed',f)},phr:()=>{sheet();$('#dlg').showModal()},close:()=>$('#dlg').close(),tab:b=>{tab=b.dataset.t;sheet();$('#list').scrollTop=0},
+  use:b=>{const my=tab==='我的',h=tab==='剛才說的',p=(my?mine:h?hist:pairs(CATS[tab]))[+b.dataset.i],l=h?p[2]:tab.startsWith('他說')?'vi':'zh';busy++;if(rec){const r=rec;rec=null;recL='';r.onend=null;try{r.abort()}catch(e){}}$('#dlg').close();const a=l==='zh'?p[0]:p[1],c=l==='zh'?p[1]:p[0];show(l,a,c);speak(c,oth(l))},
+  rm:b=>{const p=mine[+b.dataset.i];if(confirm(`刪除「${p[0]}」？`)){mine.splice(+b.dataset.i,1);saveMine();sheet()}}};
+document.addEventListener('click',e=>{if(e.target===$('#dlg'))return $('#dlg').close();const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b)});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='add'){const f=e.target,z=f.z.value.trim(),v=f.v.value.trim();if(!z||!v)return(z?f.v:f.z).focus();mine.unshift([z,v]);if(!saveMine())alert('這支手機存不下來，關掉網頁後會消失。');return sheet()}
+  const l=e.target.closest('.side').dataset.l,i=$('input',e.target),t=i.value;if(!t.trim())return;i.value='';i.blur();run(l,t)});
+
+/* 螢幕保持亮著、離線提示、LINE 提示 */
+let wl;const awake=async()=>{try{if(!document.hidden&&'wakeLock'in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}};awake();document.addEventListener('visibilitychange',awake);
+const ban=()=>{const e=$('#ban'),line=/\bLine\//.test(navigator.userAgent);e.hidden=!(line||!navigator.onLine);e.innerHTML=line?`LINE 裡不能用麥克風。<a href="${esc(location.pathname)}?openExternalBrowser=1">改用瀏覽器開啟 / Mở bằng trình duyệt</a>`:'目前沒有網路，只能用常用句。/ Không có mạng, chỉ dùng được câu có sẵn.'};ban();addEventListener('online',ban);addEventListener('offline',ban);
+both();
+document.getElementById('bk').addEventListener('click',e=>{try{if(history.length>1&&document.referrer&&new URL(document.referrer).pathname===new URL('./',location.href).pathname){e.preventDefault();history.back()}}catch(x){}});
+</script>
+</body>
+</html>
