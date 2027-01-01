@@ -70,7 +70,7 @@ dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-heig
 <script>
 'use strict';
 /* 中越翻譯（從檢驗首頁的夾板小人進來）：固定用語優先，其餘交給線上翻譯。對話內容不儲存，關掉就清空；只有自己加的常用句會存在這支手機。 */
-const VER='5',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='9',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 常用句：中文|越南文。要改說法只改這裡。「他說」是給越籍同事按的
 const CATS={
 '品質':`請重新檢查一次|Vui lòng kiểm tra lại một lần nữa
@@ -165,7 +165,8 @@ const PROC={
 破袋|Túi bị rách
 袋子變形|Túi bị biến dạng
 尺寸不合格|Kích thước không đạt`,
-'共通 / Chung':`表面有刮傷|Bề mặt có vết xước
+'共通 / Chung':`袋子有麻點|Túi có đốm nhỏ
+表面有刮傷|Bề mặt có vết xước
 表面有髒污|Bề mặt có vết bẩn
 顏色不對|Màu không đúng
 不良率太高|Tỷ lệ lỗi quá cao
@@ -233,7 +234,13 @@ const MORE=`正常|Bình thường
 今天做不完|Hôm nay làm không xong
 明天繼續|Ngày mai làm tiếp`;
 // 專業詞：翻譯前先換成固定說法（和檢驗系統同一套說法）
-const TERM=`套印不準|chồng màu bị lệch
+const TERM=`凹點|vết lõm nhỏ
+顆粒|hạt nhỏ nổi lên
+橘皮|vết sần vỏ cam
+麻點|đốm nhỏ
+黑點|chấm đen
+白點|chấm trắng
+套印不準|chồng màu bị lệch
 套印|chồng màu
 掉墨|bong mực
 缺墨|thiếu mực
@@ -295,13 +302,20 @@ const saveMine=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));return tr
 const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[\s。．.,，、!！?？;；:：]+/g,'');
 function fixed(t,l){const i=l==='zh'?0:1,k=norm(t);for(const p of[...mine,...Object.values(CATS).flatMap(pairs),...pairs(MORE)])if(norm(p[i])===k)return p[1-i];return''}
 // 越翻中：這些詞機器常翻錯，先換成中文
-const VTERM=[['chấp nhận có điều kiện','特採'],['đường hàn lưng','背封'],['đường hàn đáy','下封'],['khu chờ xử lý','待判區'],['ba via','毛邊'],['bavia','毛邊'],['mép cắt','裁邊'],['mép túi','袋邊'],['miệng túi','袋口'],['ghép màng','積層'],['cán màng','積層'],['bong lớp','脫層'],['bong mực','掉墨'],['thiếu mực','缺墨'],['vệt mực','墨線'],['thiếu keo','缺膠'],['tràn keo','溢膠'],['keo dư','殘膠'],['vệt keo','膠線'],['độ bám dính','接著力'],['có gờ','có 毛邊'],['bị gờ','bị 毛邊'],['tách lớp','脫層'],['lệch màu','色差'],['lỗi in','印刷不良'],['lỗ kim','針孔'],['trầy xước','刮傷'],['hàng lỗi','不良品']].map(([v,z])=>[new RegExp('(?<![\\p{L}])'+v+'(?![\\p{L}])','giu'),z]);
+const VTERM=[['chấp nhận có điều kiện','特採'],['đường hàn lưng','背封'],['đường hàn đáy','下封'],['khu chờ xử lý','待判區'],['ba via','毛邊'],['bavia','毛邊'],['mép cắt','裁邊'],['đốm nhỏ','麻點'],['vết lõm nhỏ','凹點'],['hạt nhỏ nổi lên','顆粒'],['vết sần vỏ cam','橘皮'],['chấm đen','黑點'],['chấm trắng','白點'],['mép túi','袋邊'],['miệng túi','袋口'],['ghép màng','積層'],['cán màng','積層'],['bong lớp','脫層'],['bong mực','掉墨'],['thiếu mực','缺墨'],['vệt mực','墨線'],['thiếu keo','缺膠'],['tràn keo','溢膠'],['keo dư','殘膠'],['vệt keo','膠線'],['độ bám dính','接著力'],['có gờ','có 毛邊'],['bị gờ','bị 毛邊'],['tách lớp','脫層'],['lệch màu','色差'],['lỗi in','印刷不良'],['lỗ kim','針孔'],['trầy xước','刮傷'],['hàng lỗi','不良品']].map(([v,z])=>[new RegExp('(?<![\\p{L}])'+v+'(?![\\p{L}])','giu'),z]);
 function terms(t,l){if(l==='zh')return TERM.reduce((s,[z,v])=>s.split(z).join(` ${v} `),t).replace(/ {2,}/g,' ').trim();return VTERM.reduce((s,[r,z])=>s.replace(r,z),t.normalize('NFC'))}
 // 「（今天）檢驗袋子有毛邊」這種回報句：詞都認得才用固定句型，不會把「發現有」翻成「去找有沒有」
-const KV=s=>new Map(s.split(';').map(x=>x.split('|'))),D0=KV('毛邊|bavia;掉墨|hiện tượng bong mực;暈墨|hiện tượng nhòe mực;缺墨|hiện tượng thiếu mực;墨線|vệt mực;墨道|vệt mực;膠線|vệt keo;缺膠|hiện tượng thiếu keo;溢膠|hiện tượng tràn keo;殘膠|keo dư;起皺|nếp nhăn;套印不準|hiện tượng lệch chồng màu;刮傷|vết xước;擦傷|vết xước;髒污|vết bẩn;污漬|vết bẩn;破洞|lỗ thủng;破裂|vết rách;裂縫|vết nứt;氣泡|bọt khí;異物|dị vật;皺摺|nếp nhăn;針孔|lỗ kim;壓傷|vết móp;凹損|vết móp;變形|hiện tượng biến dạng;色差|hiện tượng lệch màu;異味|mùi lạ;脫層|hiện tượng tách lớp;分層|hiện tượng tách lớp;漏氣|hiện tượng rò khí;漏液|hiện tượng rò rỉ;印刷不良|lỗi in;不良品|hàng lỗi;問題|vấn đề;異常|bất thường'),
-  T0=KV('今天|Hôm nay;昨天|Hôm qua;剛才|Lúc nãy;剛剛|Lúc nãy;現在|Bây giờ'),O0=KV('袋子|túi;袋口|miệng túi;袋邊|mép túi;裁邊|mép cắt;邊緣|mép;紙管|ống giấy;捲料|cuộn;膜面|bề mặt màng;表面|bề mặt;產品|sản phẩm;成品|thành phẩm;樣品|mẫu;外觀|ngoại quan;封口|đường hàn;背封|đường hàn lưng;下封|đường hàn đáy;夾鏈|khóa kéo;外箱|thùng ngoài;標籤|nhãn'),B0=KV('這批|lô này;這卷|cuộn này;這箱|thùng này;這個|cái này'),J0=m=>[...m.keys()].join('|'),
-  RP=new RegExp(`^(${J0(T0)})?(?:我們?|我有)?(檢驗|檢查|抽驗)?(${J0(B0)})?的?(${J0(O0)})?(?:時|上|上面)?(有沒有|是否有|發現有|沒發現|沒有發現|發現|沒有|無|都有|有)(${J0(D0)})(嗎|了)?$`);
-function report(t){const m=RP.exec(t.replace(/[\s。.？?！!]+/g,''));if(!m||!(m[2]||m[3]||m[4]))return'';const[,T,C,B,O,H,D,Q]=m,d=D0.get(D),b=B?B0.get(B):'',o=O?O0.get(O):'',s=o&&b?(B==='這個'?o+' này':`${o} của ${b}`):o||b,q=/有沒有|是否/.test(H)||Q==='嗎',no=!q&&/沒|無/.test(H),p=T?T0.get(T)+' ':'';
+const KV=s=>new Map(s.split(';').map(x=>x.split('|'))),D0=KV('毛邊|bavia;麻點|đốm nhỏ;凹點|vết lõm nhỏ;顆粒|hạt nhỏ nổi lên;橘皮|vết sần vỏ cam;黑點|chấm đen;白點|chấm trắng;掉墨|hiện tượng bong mực;暈墨|hiện tượng nhòe mực;缺墨|hiện tượng thiếu mực;墨線|vệt mực;墨道|vệt mực;膠線|vệt keo;缺膠|hiện tượng thiếu keo;溢膠|hiện tượng tràn keo;殘膠|keo dư;起皺|nếp nhăn;套印不準|hiện tượng lệch chồng màu;刮傷|vết xước;擦傷|vết xước;髒污|vết bẩn;污漬|vết bẩn;破洞|lỗ thủng;破裂|vết rách;裂縫|vết nứt;氣泡|bọt khí;異物|dị vật;皺摺|nếp nhăn;針孔|lỗ kim;壓傷|vết móp;凹損|vết móp;變形|hiện tượng biến dạng;色差|hiện tượng lệch màu;異味|mùi lạ;脫層|hiện tượng tách lớp;分層|hiện tượng tách lớp;漏氣|hiện tượng rò khí;漏液|hiện tượng rò rỉ;印刷不良|lỗi in;不良品|hàng lỗi;問題|vấn đề;異常|bất thường'),
+  T0=KV('今天|Hôm nay;昨天|Hôm qua;剛才|Lúc nãy;剛剛|Lúc nãy;現在|Bây giờ'),O0=KV('袋子外觀|bề ngoài túi;袋子的外觀|bề ngoài túi;袋子表面|bề mặt túi;袋子的表面|bề mặt túi;產品外觀|bề ngoài sản phẩm;產品表面|bề mặt sản phẩm;袋子|túi;袋口|miệng túi;袋邊|mép túi;裁邊|mép cắt;邊緣|mép;紙管|ống giấy;捲料|cuộn;膜面|bề mặt màng;表面|bề mặt;產品|sản phẩm;成品|thành phẩm;樣品|mẫu;外觀|ngoại quan;封口|đường hàn;背封|đường hàn lưng;下封|đường hàn đáy;夾鏈|khóa kéo;外箱|thùng ngoài;標籤|nhãn'),B0=KV('這批|lô này;這卷|cuộn này;這箱|thùng này;這個|cái này'),J0=m=>[...m.keys()].join('|'),
+  RP=new RegExp(`^(${J0(T0)})?(?:我們?|我有)?(?:(?:產品|成品)(?=檢驗|檢查|抽驗))?(檢驗|檢查|抽驗)?(${J0(B0)})?的?(${J0(O0)})?(?:時|上|上面)?(有沒有|是否有|發現有|沒發現|沒有發現|發現|沒有|無|都有|有)(${J0(D0)})(嗎|了)?$`);
+// 「袋子毛邊有問題」「這批色差很嚴重」：缺陷在前、程度在後
+const RQ=new RegExp(`^(${J0(T0)})?(?:我們?)?(?:(?:產品|成品)(?=檢驗|檢查|抽驗))?(檢驗|檢查|抽驗)?(${J0(B0)})?的?(${J0(O0)})?的?(${J0(D0)})(有問題|太多|很多|非常多|很嚴重|太嚴重|嚴重|不合格)了?$`);
+function degree(k){const m=RQ.exec(k);if(!m||!(m[3]||m[4])||/問題|異常/.test(m[5]))return'';const[,T,C,B,O,D,L]=m,d0=D0.get(D),d=d0.replace('hiện tượng ',''),v=d!==d0||D==='毛邊',b=B?B0.get(B):'',o=O?O0.get(O):'',s=o&&b?(B==='這個'?o+' này':(B==='這批'&&O==='袋子'?'lô túi này':`${o} của ${b}`)):o||b,p=(T?T0.get(T)+' ':'')+(C?'kiểm tra sản phẩm, ':''),
+  x=L==='有問題'?`bị lỗi ${d}`.replace('lỗi lỗi','lỗi'):L==='不合格'?`không đạt vì ${v&&d!=='bavia'?'bị':'có'} ${d}`:/嚴重/.test(L)?`${v?'bị':'có'} ${d} ${L==='太嚴重'?'quá ':''}nghiêm trọng`:v&&d!=='bavia'?`bị ${d} ${L==='太多'?'quá ':''}nhiều`:`có ${L==='太多'?'quá ':''}nhiều ${d}`,r=`${p}${s} ${x}`;return r[0].toUpperCase()+r.slice(1)}
+// 「這批背封強度不夠」
+const S0=KV('背封|đường hàn lưng;下封|đường hàn đáy;封口|đường hàn;熱封|đường hàn nhiệt;貼合|lớp ghép;剝離|bóc tách'),RS=new RegExp(`^(${J0(B0)})?(?:袋子)?的?(${J0(S0)})的?強度(不夠|不足|太低|太弱|不合格|有問題)$`);
+function strong(k){const m=RS.exec(k);if(!m)return'';const b=m[1]?(m[1]==='這個'?' của túi này':' của '+B0.get(m[1])):'';return`Độ bền ${S0.get(m[2])}${b} ${m[3]==='不合格'?'không đạt':m[3]==='有問題'?'có vấn đề':/太/.test(m[3])?'quá thấp':'không đủ'}`}
+function report(t){const k=t.replace(/[\s。.？?！!]+/g,''),g=strong(k)||degree(k);if(g)return g;if(/^(請|那就?)?先(不要|別|不能)出貨$/.test(k))return'Tạm thời đừng xuất hàng';const m=RP.exec(k);if(!m||!(m[2]||m[3]||m[4]))return'';const[,T,C,B,O,H,D,Q]=m,d=D0.get(D),b=B?B0.get(B):'',o=O?O0.get(O):'',s=o&&b?(B==='這個'?o+' này':(B==='這批'&&O==='袋子'?'lô túi này':`${o} của ${b}`)):o||b,q=/有沒有|是否/.test(H)||Q==='嗎',no=!q&&/沒|無/.test(H),p=T?T0.get(T)+' ':'';
   const r=C?(q?`${p}kiểm tra xem ${s?s+' ':''}có ${d} không`:`${p}kiểm tra${s?' '+s:''}, ${no?'không phát hiện':'phát hiện có'} ${d}`):q?`${p}${s} có ${d} không?`:`${p}${s} ${no?'không có':'có'} ${d}`;return r[0].toUpperCase()+r.slice(1)}
 
 // 長句拆段：回傳 [原文, 固定翻譯或空字串]；沒有認得的就回傳 null，整句一起翻
@@ -331,13 +345,13 @@ function risky(a,l,b){const o=oth(l);
 
 /* 畫面 */
 const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.500"/></svg>',KB='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="5.500" width="19" height="13" rx="3"/><path d="M6.500 9.500h.01M10.200 9.500h.01M13.800 9.500h.01M17.500 9.500h.01M8 14.500h8"/></svg>',SP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.500 9H3v6h3.500L11 19zM15 9a4.500 4.500 0 0 1 0 6M17.800 6.200a8.500 8.500 0 0 1 0 11.600"/></svg>';
-const UI={zh:{n:'中文',hi:'按下面的按鈕說中文',mic:'說中文',stop:'停止',kb:'打字',say:'再唸一次',ph:'輸入中文',go:'翻譯',listen:'正在聽…',wait:'翻譯中…',back:'對方看到的意思：',fail:'翻譯失敗，請檢查網路。你說的話還在。',retry:'再試一次',neg:'「不／沒有」可能翻錯了，請換個說法或再確認。',num:'數字可能翻錯了，請寫下來確認。',ask:'你說的是結果，可能翻成問句了，請換個說法。',term:'「#」可能翻錯了，請指實物或再確認。',
+const UI={zh:{n:'中文',hi:'按下面的按鈕說中文',mic:'說中文',stop:'停止',kb:'打字',say:'再唸一次',ai:'複製到 AI 翻譯',ph:'輸入中文',go:'翻譯',listen:'正在聽…',wait:'翻譯中…',back:'對方看到的意思：',fail:'翻譯失敗，請檢查網路。你說的話還在。',retry:'再試一次',neg:'「不／沒有」可能翻錯了，請換個說法或再確認。',num:'數字可能翻錯了，請寫下來確認。',ask:'你說的是結果，可能翻成問句了，請換個說法。',term:'「#」可能翻錯了，請指實物或再確認。',
    err:{'not-allowed':'沒有麥克風權限。請按網址列旁的鎖頭，允許麥克風。','no-speech':'沒有聽到聲音，請再說一次。','network':'語音辨識需要網路，請檢查連線，或改用打字。','audio-capture':'找不到麥克風。',x:'聽不清楚，請再說一次。',no:'這個瀏覽器不能用麥克風，請改用 Chrome，或用打字。'},voice:'這支手機沒有越南文語音，請給對方看文字，或到手機設定下載越南文語音。'},
- vi:{n:'Tiếng Việt',hi:'Bấm nút bên dưới để nói tiếng Việt',mic:'Nói tiếng Việt',stop:'Dừng',kb:'Gõ chữ',say:'Đọc lại',ph:'Nhập tiếng Việt',go:'Dịch',listen:'Đang nghe…',wait:'Đang dịch…',back:'Người kia thấy là: ',fail:'Không dịch được, hãy kiểm tra mạng. Câu của bạn vẫn còn.',retry:'Thử lại',neg:'Chữ "không" có thể bị dịch sai, hãy nói cách khác hoặc kiểm tra lại.',num:'Con số có thể bị dịch sai, hãy viết ra để kiểm tra.',ask:'Câu này có thể là kết quả, không phải câu hỏi. Hãy hỏi lại.',term:'Từ chuyên môn 「#」 có thể bị dịch sai, hãy hỏi lại.',
+ vi:{n:'Tiếng Việt',hi:'Bấm nút bên dưới để nói tiếng Việt',mic:'Nói tiếng Việt',stop:'Dừng',kb:'Gõ chữ',say:'Đọc lại',ai:'Chép sang Dịch AI',ph:'Nhập tiếng Việt',go:'Dịch',listen:'Đang nghe…',wait:'Đang dịch…',back:'Người kia thấy là: ',fail:'Không dịch được, hãy kiểm tra mạng. Câu của bạn vẫn còn.',retry:'Thử lại',neg:'Chữ "không" có thể bị dịch sai, hãy nói cách khác hoặc kiểm tra lại.',num:'Con số có thể bị dịch sai, hãy viết ra để kiểm tra.',ask:'Câu này có thể là kết quả, không phải câu hỏi. Hãy hỏi lại.',term:'Từ chuyên môn 「#」 có thể bị dịch sai, hãy hỏi lại.',
    err:{'not-allowed':'Chưa cho phép dùng micro. Hãy cho phép trong trình duyệt.','no-speech':'Không nghe thấy gì, hãy nói lại.','network':'Cần có mạng để nhận giọng nói. Hãy kiểm tra mạng hoặc gõ chữ.','audio-capture':'Không tìm thấy micro.',x:'Nghe không rõ, hãy nói lại.',no:'Trình duyệt này không dùng được micro. Hãy dùng Chrome hoặc gõ chữ.'},voice:'Máy này chưa có giọng đọc tiếng Trung. Hãy cho người kia xem chữ.'}};
 const S={zh:{},vi:{}};let busy=0,rec=null,recL='',hist=[];
 function draw(l){const e=$(`.side.${l}`),s=S[l],u=UI[l],on=recL===l,ty=$('.type input',e),keep=ty?ty.value:'',foc=ty&&document.activeElement===ty;e.classList.toggle('on',on);
-  e.innerHTML=`<div class="who"><span>${u.n}</span>${s.t&&!s.own&&!s.wait?`<button data-a="say">${u.say}</button>`:''}</div>
+  e.innerHTML=`<div class="who"><span>${u.n}</span>${s.t&&!s.own&&!s.wait?`<button data-a="say">${u.say}</button>`:s.t&&s.own&&!s.wait&&!on?`<button data-a="ai">${u.ai}</button>`:''}</div>
   <div class="txt" aria-live="polite"><p class="big ${s.t&&!s.wait?(s.t.length>(l==='zh'?44:90)?'s':s.t.length>(l==='zh'?20:42)?'m':''):'ph'}">${esc(s.wait?u.wait:s.t||(on?u.listen:u.hi))}</p>${s.sub?`<p class="sub">${esc(s.sub)}</p>`:''}${s.warn?`<div class="alert">⚠ ${esc(s.warn.startsWith('term:')?u.term.replace('#',s.warn.slice(5)):u[s.warn])}</div>`:''}${s.err?`<div class="alert bad">${esc(s.err)}${s.again?`<button data-a="again">${u.retry}</button>`:''}</div>`:''}</div>
   ${s.kb?`<form class="type"><button type="button" class="ib m" data-a="kb" aria-label="${u.mic}">${MIC}</button><input maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="${u.ph}" placeholder="${u.ph}"><button>${u.go}</button></form>`:`<div class="ctl"><button class="mic ${on?'rec':''}" data-a="mic">${MIC}${on?u.stop:u.mic}</button><button class="ib" data-a="kb" aria-label="${u.kb}">${KB}</button></div>`}`;
   const n=$('.type input',e);if(n){n.value=keep;if(foc||s.fk){n.focus();s.fk=0}}}
@@ -376,6 +390,8 @@ function sheet(){$('#tabs').innerHTML=TABS().map(t=>`<button data-a="tab" data-t
   $('#list').innerHTML=(my?`<form class="add" id="add"><input name="z" maxlength="100" placeholder="中文" aria-label="中文" autocomplete="off"><input name="v" maxlength="200" placeholder="越南文（請越籍同事確認）" aria-label="越南文" lang="vi" autocomplete="off"><button>加入常用句 / Thêm câu</button></form>`:h&&hist.length?'<button class="hc" data-a="hclr">清除全部紀錄 / Xóa tất cả</button>':'')+(L.map((p,i)=>`${tab==='製程缺陷'&&HEAD[i]?`<h3 class="ph3">${esc(HEAD[i])}</h3>`:''}<div class="p"><button data-a="use" data-i="${i}"><b>${esc(p[0])}</b><span lang="vi">${esc(p[1])}</span></button>${my?`<button class="x" data-a="rm" data-i="${i}">刪除 / Xóa</button>`:''}</div>`).join('')||`<p class="empty">${my?'還沒有自己的常用句。/ Chưa có câu nào.':'還沒有對話，關掉網頁後會清空。/ Chưa có hội thoại.'}</p>`)}
 const A={mic:b=>listen(b.closest('.side').dataset.l),kb:b=>{const l=b.closest('.side').dataset.l;S[l].kb=!S[l].kb;S[l].fk=S[l].kb;draw(l)},say:b=>{const l=b.closest('.side').dataset.l;speak(S[l].t,l)},again:b=>{const l=b.closest('.side').dataset.l;run(l,S[l].t)},
   clr:()=>{busy++;if(rec){const r=rec;rec=null;recL='';r.onend=r.onresult=r.onerror=null;try{r.abort()}catch(e){}}if('speechSynthesis'in window)speechSynthesis.cancel();for(const l of['zh','vi']){const i=$(`.side.${l} .type input`);if(i)i.value='';S[l]={kb:S[l].kb}}both()},
+  // 對照用：複製這句，另開 WordCount 翻譯（對方網站沒有給其他網頁用的介面，所以要自己貼上）
+  ai:b=>{const l=b.closest('.side').dataset.l,i=document.createElement('textarea');i.value=S[l].t;i.readOnly=true;i.style.cssText='position:fixed;top:0;opacity:0';document.body.append(i);i.select();let ok=0;try{ok=document.execCommand('copy')}catch(x){}i.remove();if(!ok&&navigator.clipboard)navigator.clipboard.writeText(S[l].t).catch(()=>{});window.open('https://wordcount.com/vi/translator/'+(l==='zh'?'zh/vi':'vi/zh'),'_blank','noopener,noreferrer')},
   hclr:()=>{hist=[];sheet()},
   flip:()=>{const f=$('#app').classList.toggle('face');$('#flip').setAttribute('aria-pressed',f)},phr:()=>{sheet();$('#dlg').showModal()},close:()=>$('#dlg').close(),tab:b=>{tab=b.dataset.t;sheet();$('#list').scrollTop=0},
   use:b=>{const my=tab==='我的',h=tab==='剛才說的',p=(my?mine:h?hist:pairs(CATS[tab]))[+b.dataset.i],l=h?p[2]:tab.startsWith('他說')?'vi':'zh';busy++;if(rec){const r=rec;rec=null;recL='';r.onend=null;try{r.abort()}catch(e){}}$('#dlg').close();const a=l==='zh'?p[0]:p[1],c=l==='zh'?p[1]:p[0];show(l,a,c);speak(c,oth(l))},
