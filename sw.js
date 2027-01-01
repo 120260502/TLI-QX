@@ -1,4 +1,4 @@
-const C='tliqx-32',F=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='tliqx-33',F=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all([c.addAll(F),c.add('translate.html').catch(()=>{})])))});
 // 換版時，把還停在舊版的畫面直接換成新版
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const old=(await caches.keys()).filter(x=>x.startsWith('tliqx-')&&x!==C);await Promise.all(old.map(x=>caches.delete(x)));await clients.claim();

@@ -61,14 +61,14 @@ dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-heig
   <header class="hd"><a href="./" id="bk" aria-label="返回檢驗"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1>中越翻譯</h1><p lang="vi">Dịch Trung – Việt</p></div><button class="mb" data-a="phr" aria-label="常用句 / Câu mẫu"><svg class="mas" viewBox="4 4 150 142" aria-hidden="true"><g fill="none" stroke="#1e2b58" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M58 116v20M86 116v20M37 78Q14 74 16 50"/><path d="M107 78Q128 80 130 60"/></g><g fill="#1e2b58"><rect x="42" y="132" width="22" height="11" rx="5.500"/><rect x="80" y="132" width="22" height="11" rx="5.500"/></g><circle cx="16" cy="46" r="8" fill="#ffd9b8" stroke="#1e2b58" stroke-width="4"/><rect x="35" y="22" width="74" height="96" rx="17" fill="#fff" stroke="#1e2b58" stroke-width="5"/><rect x="54" y="12" width="36" height="19" rx="9" fill="#ff5aa6" stroke="#1e2b58" stroke-width="4.500"/><circle cx="58" cy="56" r="5.500" fill="#1e2b58"/><circle cx="86" cy="56" r="5.500" fill="#1e2b58"/><circle cx="60" cy="54" r="1.800" fill="#fff"/><circle cx="88" cy="54" r="1.800" fill="#fff"/><path d="M64 66q8 9 16 0" fill="#ff7b6b" stroke="#1e2b58" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="68" r="5" fill="#ffb3a8"/><circle cx="96" cy="68" r="5" fill="#ffb3a8"/><path d="M49 90l5 5 8-9" fill="none" stroke="#0fa58f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 105h45" stroke="#d5dbea" stroke-width="5.500" stroke-linecap="round"/><text x="83" y="95.500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.500" font-weight="800" fill="#5b627c" textLength="28" lengthAdjust="spacingAndGlyphs">VI-ZH</text><path d="M130 62V44" stroke="#1e2b58" stroke-width="9" stroke-linecap="round"/><circle cx="130" cy="26" r="17" fill="#bfeaff" stroke="#1e2b58" stroke-width="5"/><path d="M121 25a10 10 0 0 1 8-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="130" cy="60" r="7.500" fill="#ffd9b8" stroke="#1e2b58" stroke-width="4"/></svg></button></header>
   <div id="ban" class="ban" hidden></div>
   <section class="side vi" data-l="vi" lang="vi"></section>
-  <div class="mid"><button data-a="flip" id="flip">轉向 / Xoay</button><button data-a="cpb">複製 / Chép</button><button data-a="clr">清除 / Xóa</button></div>
+  <div class="mid"><button data-a="flip" id="flip">轉向 / Xoay</button><button data-a="phr">常用 / Câu mẫu</button><button data-a="clr">清除 / Xóa</button></div>
   <section class="side zh" data-l="zh"></section>
 </div>
 <dialog id="dlg"><div class="sh"><header><h2>常用句 / Câu mẫu</h2><button data-a="close">關閉 / Đóng</button></header><div class="tabs" id="tabs"></div><div class="list" id="list"></div></div></dialog>
 <script>
 'use strict';
 /* 中越翻譯（從檢驗首頁的夾板小人進來）：固定用語優先，其餘交給線上翻譯。對話內容不儲存，關掉就清空；只有自己加的常用句會存在這支手機。 */
-const VER='14',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='17',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 常用句：中文|越南文。要改說法只改這裡。「他說」是給越籍同事按的
 const CATS={
 '品質':`請重新檢查一次|Vui lòng kiểm tra lại một lần nữa
@@ -604,7 +604,6 @@ const done=(b,p,w)=>p.then(ok=>{if(b.dataset.w)return;b.dataset.w=b.textContent;
 const A={mic:b=>listen(b.closest('.side').dataset.l),kb:b=>{const l=b.closest('.side').dataset.l;S[l].kb=!S[l].kb;S[l].fk=S[l].kb;draw(l)},say:b=>{const l=b.closest('.side').dataset.l;speak(S[l].t,l)},again:b=>{const l=b.closest('.side').dataset.l;run(l,S[l].t)},
   clr:()=>{busy++;if(rec){const r=rec;rec=null;recL='';r.onend=r.onresult=r.onerror=null;try{r.abort()}catch(e){}}if('speechSynthesis'in window)speechSynthesis.cancel();for(const l of['zh','vi']){const i=$(`.side.${l} .type input`);if(i)i.value='';S[l]={kb:S[l].kb}}both()},
   cp:b=>{const l=b.closest('.side').dataset.l;done(b,copy(S[l].t),UI[l].ok)},
-  cpb:b=>{const x=[S.zh.t,S.vi.t].filter(Boolean);if(x.length&&!S.zh.wait&&!S.vi.wait)done(b,copy(x.join('\n')),'已複製 ✓')},
   // 對照用：複製這句，另開 WordCount 翻譯（對方網站沒有給其他網頁用的介面，所以要自己貼上）
   ai:b=>{const l=b.closest('.side').dataset.l;copy(S[l].t);window.open('https://wordcount.com/vi/translator/'+(l==='zh'?'zh/vi':'vi/zh'),'_blank','noopener,noreferrer')},
   hclr:()=>{hist=[];sheet()},
@@ -620,6 +619,8 @@ let wl;const awake=async()=>{try{if(!document.hidden&&'wakeLock'in navigator)wl=
 const ban=()=>{const e=$('#ban'),line=/\bLine\//.test(navigator.userAgent);e.hidden=!(line||!navigator.onLine);e.innerHTML=line?`LINE 裡不能用麥克風。<a href="${esc(location.pathname)}?openExternalBrowser=1">改用瀏覽器開啟 / Mở bằng trình duyệt</a>`:'目前沒有網路，只能用常用句。/ Không có mạng, chỉ dùng được câu có sẵn.'};ban();addEventListener('online',ban);addEventListener('offline',ban);
 both();size();for(const ms of[100,400,1200,3000])setTimeout(size,ms);
 document.getElementById('bk').addEventListener('click',e=>{try{if(history.length>1&&document.referrer&&new URL(document.referrer).pathname===new URL('./',location.href).pathname){e.preventDefault();history.back()}}catch(x){}});
+/* 在翻譯頁操作也算有在用，檢驗系統不會因此自動登出；已經超過時間就不延長 */
+for(const k of['pointerdown','input'])addEventListener(k,()=>{try{const[a,m]=(localStorage.getItem('qx_act')||'').split('|').map(Number),n=Date.now();if(a&&m&&n-a<m*6e4&&n-a>5e3)localStorage.setItem('qx_act',n+'|'+m)}catch(e){}},true);
 </script>
 </body>
 </html>

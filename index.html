@@ -528,7 +528,7 @@ async function pack(o){const z=await pipe(new TextEncoder().encode(JSON.stringif
 async function unpack(t){const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(new TextDecoder().decode(await pipe(Uint8Array.from(s,c=>c.charCodeAt(0)),new DecompressionStream('deflate-raw'))))}
 
 /* ---------- 介面共用 ---------- */
-const VER='32';let toastT;function toast(m,bad){const e=$('#toast');e.textContent=m;e.className='on'+(bad?' bad':'');clearTimeout(toastT);toastT=setTimeout(()=>e.className='',3600)}
+const VER='33';let toastT;function toast(m,bad){const e=$('#toast');e.textContent=m;e.className='on'+(bad?' bad':'');clearTimeout(toastT);toastT=setTimeout(()=>e.className='',3600)}
 function dialog({title,body='',fields=[],buttons,check}){return new Promise(ok=>{
   const d=document.createElement('dialog');
   d.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2>${body?`<p>${body}</p>`:''}${fields.map(f=>`<label class="fld"><span>${esc(f.label)}</span>${f.area?`<textarea name="${f.k}" rows="3">${esc(f.v)}</textarea>`:f.opts?`<select name="${f.k}">${f.opts.map(o=>`<option ${o===f.v?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`${f.type==='password'?'<span class="pwr">':''}<input name="${f.k}" type="${f.type||'text'}" ${f.type==='password'?'data-pw inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"':''} value="${esc(f.v||'')}">${f.type==='password'?(f===fields.find(x=>x.type==='password')?`<button type="button" class="see" data-see aria-label="顯示或隱藏密碼 / Hiện hoặc ẩn mật khẩu">${esc(T('顯示'))}</button>`:'')+'</span>':''}`}</label>`).join('')}<p class="perr" role="alert"></p><div class="row">${buttons.map(b=>`<button type="button" class="btn ${b.c||''}" data-v="${b.v}">${esc(b.t)}</button>`).join('')}</div></form>`;
@@ -1004,7 +1004,7 @@ function kPaint(){const el=$('#kiosk');if(!el||el.hidden)return;const a=kData();
 async function kOpen(){const el=$('#kiosk');el.hidden=false;document.body.style.overflow='hidden';if(sbOn())sbSync();kPaint();
   kTimers=[setInterval(kClock,1000),setInterval(()=>{if(sbOn())sbSync();kPaint()},20000)];
   try{if('wakeLock'in navigator)kWake=await navigator.wakeLock.request('screen')}catch(e){}}
-function kClose(){const el=$('#kiosk');el.hidden=true;document.body.style.overflow='';kTimers.forEach(clearInterval);kTimers=[];if(kWake){kWake.release().catch(()=>{});kWake=null}}
+function kClose(){const el=$('#kiosk');el.hidden=true;document.body.style.overflow='';kTimers.forEach(clearInterval);kTimers=[];if(kWake){kWake.release().catch(()=>{});kWake=null}idleCheck()}
 Object.assign(A,{kiosk:kOpen,kioskx:kClose,krng:b=>{kRange=b.dataset.r;kPaint()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#kiosk')&&!$('#kiosk').hidden)kClose()});
 document.addEventListener('visibilitychange',()=>{const el=$('#kiosk');if(!document.hidden&&!kWake&&el&&!el.hidden&&'wakeLock'in navigator)navigator.wakeLock.request('screen').then(w=>kWake=w).catch(()=>{})});
@@ -1071,6 +1071,18 @@ async function doLogin(name){
   }
   await enter(name);
 }
+/* 閒置自動登出：主管 15 分鐘、檢驗員 30 分鐘。時間存在 localStorage，關掉 App 再開也算；翻譯頁的操作也算 */
+const IDLE={sup:15,insp:30},idleMin=()=>IDLE[me?.role==='sup'?'sup':'insp'];let pendN='',actAt=0,idleWarn=0;
+const actSet=()=>{actAt=Date.now();idleWarn=0;try{localStorage.setItem('qx_act',actAt+'|'+idleMin())}catch(e){}};
+const actGet=()=>{let v=0;try{v=+(localStorage.getItem('qx_act')||'').split('|')[0]||0}catch(e){}return Math.max(v,actAt)};
+const idleLeft=()=>{const a=actGet();if(!a){actSet();return idleMin()*6e4}const d=Date.now()-a;return d<-6e4?-1:idleMin()*6e4-d};
+const kioskOn=()=>{const k=$('#kiosk');return!!k&&!k.hidden};
+async function idleOut(){if(!me)return;const n=me.name,m=idleMin(),r=view==='rec'?cur:null;jr('帳號','自動登出',`超過 ${m} 分鐘沒有操作`,n);me=null;supAt=0;actAt=0;try{localStorage.removeItem('qx_act')}catch(e){}
+  if(r){await flush(r);pend=r.id;pendN=n}previewing=false;await del('meta','me');$$('dialog[open]').forEach(d=>{d.close();d.remove()});go('login');toast(T('太久沒有操作，已自動登出'),1)}
+function idleCheck(){if(!me||kioskOn())return;const l=idleLeft();if(l<=0)return void idleOut();if(l<6e4&&!idleWarn&&!document.hidden){idleWarn=1;toast(T('快要自動登出，點一下畫面就能繼續'),1)}}
+for(const k of['pointerdown','keydown','input','scroll'])addEventListener(k,e=>{if(!me)return;if(idleLeft()<=0){if(!kioskOn()){if(e.cancelable)e.preventDefault();e.stopPropagation();idleOut()}return}if(Date.now()-actAt>5e3||idleWarn)actSet()},{capture:true,passive:false});
+setInterval(idleCheck,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck()});
+Object.assign(VI,{'太久沒有操作，已自動登出':'Lâu không thao tác, đã tự động đăng xuất','快要自動登出，點一下畫面就能繼續':'Sắp tự động đăng xuất, chạm màn hình để tiếp tục','分鐘沒有操作會自動登出':'phút không thao tác sẽ tự động đăng xuất'});
 async function confirmSelf(){ // 本人確認：驗證登入者本人的密碼（本機）
   if(!me)return false;const rec=(cfg.pw||{})[me.name];
   if(!rec){
@@ -1105,7 +1117,7 @@ function bindRows(){if(sbOn()&&Date.now()-invAt>15000)loadInv().catch(()=>{const
   const N=[...cfg.supervisors.map(nameOf),...cfg.inspectors.map(nameOf)].filter((v,i,a)=>v&&a.indexOf(v)===i);
   return`<p class="bnote"></p>${N.map(n=>{const[k,t]=bindSt(n);return`<div class="bd"><div><b>${esc(n)}</b><small>${esc(T(titleOf(n)))}</small><span class="${k}">${esc(t)}</span></div><button class="btn ${k==='unset'?'pri':''}" data-act="invite" data-n="${esc(n)}">${k==='unset'?'LINE 邀請':'重新邀請'}</button>${k==='set'&&n!==me?.name?`<button class="btn txt" data-act="unbind" data-n="${esc(n)}">解除</button>`:''}</div>`}).join('')}`}
 const supOk=async()=>{if(!me||me.role!=='sup')return false;if(Date.now()-supAt<6e5)return true;if(!await confirmSelf())return false;supAt=Date.now();return true};
-async function enter(n){me={name:n,role:roleOf(n)};cfg.lastLogin=n;await saveCfg();jr('帳號','登入');await put('meta',{k:'me',name:me.name,role:me.role});if(sbOn())sbSync();clOn()?clSync():clAsk();
+async function enter(n){me={name:n,role:roleOf(n)};if(pendN&&pendN!==n)pend='';pendN='';actSet();cfg.lastLogin=n;await saveCfg();jr('帳號','登入');await put('meta',{k:'me',name:me.name,role:me.role});if(sbOn())sbSync();clOn()?clSync():clAsk();
   if(pend&&recs.some(r=>r.id===pend)){const p=pend;pend='';return openRec(p)}go('home');await pullAuth().catch(()=>{});askAuth()}
 async function dropBind(n){if(cfg.bind)delete cfg.bind[n];if(cfg.pw)delete cfg.pw[n];await saveCfg();if(me?.name===n){if(view==='rec')await flush();if(cfg.clk&&!Object.keys(cfg.bind||{}).length){await clSync();await clLeave()}me=null;await del('meta','me');$$('dialog[open]').forEach(d=>{d.close();d.remove()});go('login');toast('主管已解除這支手機的綁定，請重新向主管要邀請',1)}else if(view==='login')render()}
 // 舊手機補登記，並檢查有沒有被主管解除
@@ -1162,7 +1174,7 @@ Object.assign(A,{
   clrpw:async b=>{const n=b.dataset.n;const a=await dialog({title:T('清除')+' '+T('密碼'),body:n+'？清除後此人下次在這支手機要重設密碼。',buttons:[{t:T('取消'),v:''},{t:T('清除'),v:'y',c:'pri'}]});if(!a.v)return;if(cfg.pw)delete cfg.pw[n];await saveCfg();render()}
 });
 let bootNames=false;
-const acctCard=()=>me?`<section class="card"><h2>${esc(T('帳號'))}</h2><p class="sub">${esc(T('登入'))}：<b>${esc(me.name)}</b>　${esc(T('身分'))}：${esc(T(titleOf(me.name)))}</p><div class="row"><button class="btn" data-act="chpw">${esc(T('變更密碼'))}</button><button class="btn txt" data-act="logout">${esc(T('登出'))}</button></div></section>`:'';
+const acctCard=()=>me?`<section class="card"><h2>${esc(T('帳號'))}</h2><p class="sub">${esc(T('登入'))}：<b>${esc(me.name)}</b>　${esc(T('身分'))}：${esc(T(titleOf(me.name)))}</p><p class="sub">${idleMin()} ${esc(T('分鐘沒有操作會自動登出'))}</p><div class="row"><button class="btn" data-act="chpw">${esc(T('變更密碼'))}</button><button class="btn txt" data-act="logout">${esc(T('登出'))}</button></div></section>`:'';
 
 /* ---------- 雲端同步 ----------
    報告在手機上先加密再上傳，雲端只存看不懂的密文；鑰匙（cfg.clk）只在主管邀請過的手機裡，救援碼就是鑰匙。
@@ -1274,7 +1286,7 @@ Object.assign(A,{jlog:()=>{if(me?.role!=='sup')return;jf.n=100;go('log')},jlback
 
 addEventListener('hashchange',fromHash);
 const _open=openRec;openRec=function(id){_open(id);if(cur&&cur.status==='approved')sha(canon(cur)).then(h=>{if(h!==cur.hash||cur.bad){cur.tamper=true;render()}});autoStamp()};
-(async()=>{let reopen='';try{reopen=sessionStorage.getItem('qx_open')||''}catch(e){}try{cfg=Object.assign(cfg,await get('meta','cfg'));if(!cfg.inspectors||!cfg.inspectors.length){cfg.inspectors=DEF_INSP.slice();await saveCfg()}await roster();await rename2();await reload();navigator.storage?.persist?.()}catch(e){$('#main').innerHTML='<p class="note bad">這個瀏覽器不能儲存資料，可能是無痕模式。請改用一般視窗開啟。</p>';return}auth=await get('meta','auth')||null;if(auth&&!auth.id)auth=null;me=await get('meta','me')||null;if(me)me.role=roleOf(me.name);if(!cfg.bindV){cfg.bind=cfg.bind||{};for(const n of new Set([...Object.keys(cfg.pw||{}),...(me?[me.name]:[])]))cfg.bind[n]=cfg.bind[n]||{id:'dev-'+rid(14),t:Date.now(),old:1};if(me)cfg.lastLogin=me.name;cfg.bindV=1;await saveCfg()}if(me&&!cfg.bind?.[me.name]){me=null;await del('meta','me')}setTimeout(()=>checkBind(true),2500);const back=await loginReturn();if(!await fromHash())if(me&&reopen&&recs.some(r=>r.id===reopen))openRec(reopen);else go(me?'home':'login');if(me&&view!=='rec')pullAuth().catch(()=>{}).then(()=>askAuth());tick()})();
+(async()=>{let reopen='';try{reopen=sessionStorage.getItem('qx_open')||''}catch(e){}try{cfg=Object.assign(cfg,await get('meta','cfg'));if(!cfg.inspectors||!cfg.inspectors.length){cfg.inspectors=DEF_INSP.slice();await saveCfg()}await roster();await rename2();await reload();navigator.storage?.persist?.()}catch(e){$('#main').innerHTML='<p class="note bad">這個瀏覽器不能儲存資料，可能是無痕模式。請改用一般視窗開啟。</p>';return}auth=await get('meta','auth')||null;if(auth&&!auth.id)auth=null;me=await get('meta','me')||null;if(me)me.role=roleOf(me.name);if(!cfg.bindV){cfg.bind=cfg.bind||{};for(const n of new Set([...Object.keys(cfg.pw||{}),...(me?[me.name]:[])]))cfg.bind[n]=cfg.bind[n]||{id:'dev-'+rid(14),t:Date.now(),old:1};if(me)cfg.lastLogin=me.name;cfg.bindV=1;await saveCfg()}if(me&&!cfg.bind?.[me.name]){me=null;await del('meta','me')}let timeUp=false;if(me&&idleLeft()<=0){jr('帳號','自動登出',`超過 ${idleMin()} 分鐘沒有操作`);if(reopen){pend=reopen;pendN=me.name}me=null;actAt=0;timeUp=true;try{localStorage.removeItem('qx_act')}catch(e){}await del('meta','me')}setTimeout(()=>checkBind(true),2500);const back=await loginReturn();if(!await fromHash())if(me&&reopen&&recs.some(r=>r.id===reopen))openRec(reopen);else go(me?'home':'login');if(timeUp)toast(T('太久沒有操作，已自動登出'),1);if(me&&view!=='rec')pullAuth().catch(()=>{}).then(()=>askAuth());tick()})();
 </script>
 <!-- PDF.js (Mozilla, Apache License 2.0) -->
 <script type="text/plain" id="lib-pdf">/**
