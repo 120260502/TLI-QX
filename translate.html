@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'self';style-src 'unsafe-inline';img-src 'self' data:;manifest-src 'self';worker-src 'self';connect-src 'self' https://translate.googleapis.com https://api.mymemory.translated.net;base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'self';style-src 'unsafe-inline';img-src 'self' data:;manifest-src 'self';worker-src 'self';connect-src 'self' https://translate.googleapis.com https://api.mymemory.translated.net https://bjmalyxsifjdebrdejnu.supabase.co;base-uri 'none';form-action 'none'">
 <meta name="theme-color" content="#fff5f9">
 <meta name="robots" content="noindex">
 <title>中越翻譯｜TLI-QX</title>
@@ -22,7 +22,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 #app.face .side.vi{transform:rotate(180deg)}
 .side.on{border-color:var(--c)}
 .who{display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--c);font-size:15px}
-.who div{display:flex;gap:6px}.who button{border:0;background:none;color:var(--c);font-weight:700;min-height:40px;padding:0 8px}
+.who small{margin-left:6px;font-size:11px;font-weight:500;color:var(--mut)}.who div{display:flex;gap:6px}.who button{border:0;background:none;color:var(--c);font-weight:700;min-height:40px;padding:0 8px}
 .txt{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:4px 0}
 .big{font-size:clamp(22px,7vw,32px);font-weight:700;line-height:1.35;overflow-wrap:anywhere;margin:auto 0}.big.m{font-size:clamp(20px,5.6vw,26px)}.big.s{font-size:18px}.big:has(+.sub){margin-bottom:0}
 .big.ph{color:var(--mut);font-size:18px;font-weight:500}
@@ -68,7 +68,7 @@ dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-heig
 <script>
 'use strict';
 /* 中越翻譯（從檢驗首頁的夾板小人進來）：固定用語優先，其餘交給線上翻譯。對話內容不儲存，關掉就清空；只有自己加的常用句會存在這支手機。 */
-const VER='11',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='12',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 常用句：中文|越南文。要改說法只改這裡。「他說」是給越籍同事按的
 const CATS={
 '品質':`請重新檢查一次|Vui lòng kiểm tra lại một lần nữa
@@ -522,8 +522,8 @@ function parts(text,l){const out=[],add=(a,f)=>{a=a.trim();if(!norm(a))return;co
     const h=cmd.find(p=>{const i=c.indexOf(p[0]);return i>=0&&!/[不沒別說叫的]$/.test(c.slice(0,i))&&!/^[的嗎過了]/.test(c.slice(i+p[0].length))});
     if(h){const i=c.indexOf(h[0]);for(const x of[c.slice(0,i),c.slice(i+h[0].length)].map((x,k)=>[x,k])){if(x[1])add(h[0],h[1]);const g=norm(x[0])?fix2(x[0].trim(),l):'';add(x[0],g)}}else add(c,'')}
   return out.some(p=>p[1])?out:null}
-async function whole(text,l){const P=parts(text,l);if(!P)return{r:await online(terms(text,l),l),chk:text};
-  const R=await Promise.all(P.map(p=>p[1]||online(terms(p[0],l),l))),end=oth(l)==='vi'?'. ':'。',cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+async function whole(text,l){const P=parts(text,l);if(!P)return{r:await trans(text,l),chk:text};
+  const R=await Promise.all(P.map(p=>p[1]||trans(p[0],l))),end=oth(l)==='vi'?'. ':'。',cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
   return{r:R.map(x=>cap(x.trim().replace(/[.。!！]+$/,''))).map(x=>/[?？]$/.test(x)?x+(end==='. '?' ':''):x+end).join('').trim(),chk:text,pr:P.map((p,i)=>[p[0],R[i],p[1]]).filter(x=>!x[2])}}
 
 /* 線上翻譯：先 Google，再 MyMemory；每個失敗都換下一個，全部再試一次 */
@@ -531,6 +531,15 @@ const G={zh:'zh-TW',vi:'vi'},M={zh:'zh-TW',vi:'vi-VN'},oth=l=>l==='zh'?'vi':'zh'
 async function getj(u){const c=new AbortController,w=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{signal:c.signal,referrerPolicy:'no-referrer',credentials:'omit'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(w)}}
 const ENG=[async(t,l)=>{const d=await getj(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${G[l]}&tl=${G[oth(l)]}&dt=t&q=${encodeURIComponent(t)}`);return(d?.[0]||[]).map(x=>x?.[0]||'').join('')},
   async(t,l)=>{const d=await getj(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${M[l]}|${M[oth(l)]}`),o=d?.responseData?.translatedText||'';if(+d?.responseStatus!==200||/MYMEMORY WARNING|QUERY LENGTH|INVALID/i.test(o))throw Error('mm');return o}];
+/* DeepL：經過自己的 Supabase 中轉（金鑰在那裡，不在網頁），只有接上雲端的手機能用；不行就退回 Google */
+const SB={url:'https://bjmalyxsifjdebrdejnu.supabase.co',key:'sb_publishable_qpqDqXptuH4pA2VU_4393g_H-Xa5kk_'};let dlOff=0,dlTok=null,SRC='';
+async function dlKey(){if(dlTok!==null)return dlTok;const c=await new Promise(ok=>{const r=indexedDB.open('twnlami_qc');r.onupgradeneeded=()=>{r.transaction.abort()};r.onerror=()=>ok(null);r.onsuccess=()=>{const d=r.result,end=v=>{d.close();ok(v)};try{const q=d.transaction('meta').objectStore('meta').get('cfg');q.onsuccess=()=>end(q.result||null);q.onerror=()=>end(null)}catch(x){end(null)}}});
+  if(!c||!c.clk||(c.sbUrl&&c.sbUrl!==SB.url))return dlTok='';const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c.clk+'|auth'));return dlTok=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function deepl(t,l){if(Date.now()<dlOff)throw Error('off');const tok=await dlKey();if(!tok)throw Error('no');
+  if(l==='zh')t=t.replace(RB2,(_,n,u,w)=>(w==='以上'?'至少':'不超過')+n+(u||''));const c=new AbortController,w=setTimeout(()=>c.abort(),9000);
+  try{const r=await fetch(SB.url+'/rest/v1/rpc/qx_tr',{method:'POST',signal:c.signal,cache:'no-store',referrerPolicy:'no-referrer',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({tok,txt:t,dir:l})});if(!r.ok)throw Error(r.status);const j=await r.json();if(j&&j.t)return j.t.trim();throw Error(j&&(j.e||'bad'))}
+  catch(x){dlOff=Date.now()+(/^(404|key|setup|quota|bad)$/.test(x.message)?6e5:x.message==='input'?0:6e4);throw x}finally{clearTimeout(w)}}
+async function trans(t,l){try{const r=await deepl(t,l);SRC='DeepL';return r}catch(e){const r=await online(terms(t,l),l);SRC='Google';return r}}
 async function online(t,l){for(let n=0;n<2;n++)for(const f of ENG){try{const o=(await f(t,l)).trim();if(o)return o}catch(e){}}throw Error('fail')}
 // 否定或數字對不起來，就提醒再確認
 const NO={zh:/不|沒|未|無|勿|別/,vi:/không|chưa|đừng|chẳng|chớ|thiếu|cấm/i},CN='零一二三四五六七八九';
@@ -547,19 +556,19 @@ const UI={zh:{n:'中文',hi:'按下面的按鈕說中文',mic:'說中文',stop:'
    err:{'not-allowed':'Chưa cho phép dùng micro. Hãy cho phép trong trình duyệt.','no-speech':'Không nghe thấy gì, hãy nói lại.','network':'Cần có mạng để nhận giọng nói. Hãy kiểm tra mạng hoặc gõ chữ.','audio-capture':'Không tìm thấy micro.',x:'Nghe không rõ, hãy nói lại.',no:'Trình duyệt này không dùng được micro. Hãy dùng Chrome hoặc gõ chữ.'},voice:'Máy này chưa có giọng đọc tiếng Trung. Hãy cho người kia xem chữ.'}};
 const S={zh:{},vi:{}};let busy=0,rec=null,recL='',hist=[];
 function draw(l){const e=$(`.side.${l}`),s=S[l],u=UI[l],on=recL===l,ty=$('.type input',e),keep=ty?ty.value:'',foc=ty&&document.activeElement===ty;e.classList.toggle('on',on);
-  e.innerHTML=`<div class="who"><span>${u.n}</span>${s.t&&!s.wait&&!on?`<div><button data-a="${s.own?'ai':'say'}">${s.own?u.ai:u.say}</button><button data-a="cp">${u.cp}</button></div>`:''}</div>
+  e.innerHTML=`<div class="who"><span>${u.n}${s.t&&!s.own&&!s.wait&&s.src?`<small>${s.src}</small>`:''}</span>${s.t&&!s.wait&&!on?`<div><button data-a="${s.own?'ai':'say'}">${s.own?u.ai:u.say}</button><button data-a="cp">${u.cp}</button></div>`:''}</div>
   <div class="txt" aria-live="polite"><p class="big ${s.t&&!s.wait?(s.t.length>(l==='zh'?44:90)?'s':s.t.length>(l==='zh'?20:42)?'m':''):'ph'}">${esc(s.wait?u.wait:s.t||(on?u.listen:u.hi))}</p>${s.sub?`<p class="sub">${esc(s.sub)}</p>`:''}${s.warn?`<div class="alert">⚠ ${esc(s.warn.startsWith('term:')?u.term.replace('#',s.warn.slice(5)):u[s.warn])}</div>`:''}${s.err?`<div class="alert bad">${esc(s.err)}${s.again?`<button data-a="again">${u.retry}</button>`:''}</div>`:''}</div>
   ${s.kb?`<form class="type"><button type="button" class="ib m" data-a="kb" aria-label="${u.mic}">${MIC}</button><input maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="${u.ph}" placeholder="${u.ph}"><button>${u.go}</button></form>`:`<div class="ctl"><button class="mic ${on?'rec':''}" data-a="mic">${MIC}${on?u.stop:u.mic}</button><button class="ib" data-a="kb" aria-label="${u.kb}">${KB}</button></div>`}`;
   const n=$('.type input',e);if(n){n.value=keep;if(foc||s.fk){n.focus();s.fk=0}}fit(l)}
 function fit(l){const x=$(`.side.${l} .txt`),b=$('.big',x);if(!b)return;b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize);while(x.scrollHeight>x.clientHeight+1&&f>15)b.style.fontSize=--f+'px'}
 addEventListener('resize',()=>{fit('zh');fit('vi')});
 const both=()=>{draw('zh');draw('vi')};
-function show(l,a,b,o={}){const t=oth(l);Object.assign(S[l],{t:a,own:1,sub:o.back||'',warn:o.warn||'',err:'',wait:0,again:0});Object.assign(S[t],{t:b,own:0,sub:'',warn:o.warn||'',err:'',wait:0});both()}
+function show(l,a,b,o={}){const t=oth(l);Object.assign(S[l],{t:a,own:1,sub:o.back||'',warn:o.warn||'',err:'',wait:0,again:0});Object.assign(S[t],{t:b,own:0,src:o.src||'',sub:'',warn:o.warn||'',err:'',wait:0});both()}
 async function run(l,text){text=text.trim().slice(0,300);if(l==='zh')text=text.replace(/(\d)[,，](?=\d{3}(?!\d))/g,'$1');if(!text)return;const id=++busy,o=oth(l),u=UI[l];unlock();
   const f=fixed(text,l)||(l==='zh'&&!/[，,；;\n]|[。！!？?]./.test(text)&&report(text));if(f){show(l,text,f);log(l,text,f);return speak(f,o)}
   Object.assign(S[l],{t:text,own:1,sub:'',warn:'',err:'',again:0,wait:0});Object.assign(S[o],{t:'',sub:'',warn:'',err:'',wait:1});both();let r;
-  let W='';try{const q=await whole(text,l);r=q.r;for(const[a,b]of q.pr||[[text,r]])W=W||risky(a,l,b)}catch(e){if(id!==busy)return;S[o].wait=0;Object.assign(S[l],{err:u.fail,again:1});return both()}
-  if(id!==busy)return;show(l,text,r,{warn:W});log(l,text,r);speak(r,o);
+  let W='';SRC='';try{const q=await whole(text,l);r=q.r;for(const[a,b]of q.pr||[[text,r]])W=W||risky(a,l,b)}catch(e){if(id!==busy)return;S[o].wait=0;Object.assign(S[l],{err:u.fail,again:1});return both()}
+  if(id!==busy)return;show(l,text,r,{warn:W,src:SRC});log(l,text,r);speak(r,o);
   try{const k=await online(r,o);if(id===busy&&recL===''){S[l].sub=u.back+k;const ask=l==='zh'?/嗎|是否|有沒有|[？?呢]|什麼|哪|誰|幾|多少/:/không\s*[?.]*$|[?]|có phải|xem có/i;if(!S[l].warn&&l==='zh'&&!ask.test(text)&&/嗎|是否|有沒有|[？?]/.test(k)){S[l].warn=S[o].warn='ask';draw(o)}draw(l)}}catch(e){}} // 翻回來給說話的人核對
 const log=(l,a,b)=>{hist.unshift(l==='zh'?[a,b,'zh']:[b,a,'vi']);hist.length=Math.min(hist.length,50)};
 
