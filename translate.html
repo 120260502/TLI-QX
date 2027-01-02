@@ -72,7 +72,7 @@ svg.fa{fill:currentColor!important;stroke:none!important}html.fs1{--fs:1.15}html
 /* 圖示：Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0) Copyright 2026 Fonticons, Inc. */
 try{const f=localStorage.getItem('qx_fs');if(f==='1'||f==='2')document.documentElement.classList.add('fs'+f)}catch(e){}
 /* 中越翻譯（從檢驗首頁的夾板小人進來）：固定用語優先，其餘交給線上翻譯。對話內容不儲存，關掉就清空；只有自己加的常用句會存在這支手機。 */
-const VER='18',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='19',$=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 常用句：中文|越南文。要改說法只改這裡。「他說」是給越籍同事按的
 const CATS={
 '品質':`請重新檢查一次|Vui lòng kiểm tra lại một lần nữa
@@ -329,7 +329,11 @@ const PY=new Map(`入養生|rù yǎng shēng
 不良率太高|bù liáng lǜ tài gāo
 這批特採|zhè pī tè cǎi`.split('\n').map(x=>x.split('|')));
 // 回報短句（和派工系統同一套說法）
-const MORE=`正常|Bình thường
+const MORE=`依稿件|Theo bản thảo
+不可滲漏|Chất lỏng không được rò rỉ
+定期送檢SGS|Kiểm định định kỳ tại SGS
+目視嚴禁色差|Kiểm tra bằng mắt, không được có sự khác biệt về màu sắc
+正常|Bình thường
 一切正常|Mọi thứ bình thường
 沒有問題|Không có vấn đề gì
 沒問題|Không có vấn đề gì
@@ -396,7 +400,11 @@ const MORE=`正常|Bình thường
 今天做不完|Hôm nay làm không xong
 明天繼續|Ngày mai làm tiếp`;
 // 專業詞：翻譯前先換成固定說法（和檢驗系統同一套說法）
-const TERM=`入養生|đưa vào phòng ủ
+const TERM=`外徑|đường kính ngoài
+合格範圍|phạm vi đạt chuẩn
+滑性|độ trơn
+稿件|bản thảo
+入養生|đưa vào phòng ủ
 養生完成|ủ xong
 養生時間|thời gian ủ
 養生溫度|nhiệt độ ủ
@@ -619,8 +627,10 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='add'
   const l=e.target.closest('.side').dataset.l,i=$('input',e.target),t=i.value;if(!t.trim())return;i.value='';i.blur();run(l,t)});
 
 /* 螢幕保持亮著、離線提示、LINE 提示 */
-let wl;const awake=async()=>{try{if(!document.hidden&&'wakeLock'in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}};awake();document.addEventListener('visibilitychange',awake);
+let wl;const awake=async()=>{try{if(!document.hidden&&'wakeLock'in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}};if(top===self){awake();document.addEventListener('visibilitychange',awake)}
 const ban=()=>{const e=$('#ban'),line=/\bLine\//.test(navigator.userAgent);e.hidden=!(line||!navigator.onLine);e.innerHTML=line?`LINE 裡不能用麥克風。<a href="${esc(location.pathname)}?openExternalBrowser=1">改用瀏覽器開啟 / Mở bằng trình duyệt</a>`:'目前沒有網路，只能用常用句。/ Không có mạng, chỉ dùng được câu có sẵn.'};ban();addEventListener('online',ban);addEventListener('offline',ban);
+/* 給檢驗頁用：同一套詞庫和翻譯，只回傳文字，不朗讀、不留紀錄 */
+window.qxTr=async x=>{const s=String(x).trim().slice(0,200),f=fixed(s,'zh');if(f)return{v:f,w:''};const q=await whole(s,'zh');let w='';for(const[a,b]of q.pr||[[s,q.r]])w=w||risky(a,'zh',b);return{v:q.r,w}};
 both();size();for(const ms of[100,400,1200,3000])setTimeout(size,ms);
 document.getElementById('bk').addEventListener('click',e=>{try{if(history.length>1&&document.referrer&&new URL(document.referrer).pathname===new URL('./',location.href).pathname){e.preventDefault();history.back()}}catch(x){}});
 /* 在翻譯頁操作也算有在用，檢驗系統不會因此自動登出；已經超過時間就不延長 */
